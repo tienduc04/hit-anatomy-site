@@ -1,0 +1,1376 @@
+{
+  "ageBins": [
+    {
+      "label": "0–1",
+      "mean": 47.2,
+      "n": 7731
+    },
+    {
+      "label": "1–2",
+      "mean": 42.8,
+      "n": 3092
+    },
+    {
+      "label": "2–3",
+      "mean": 38.9,
+      "n": 2184
+    },
+    {
+      "label": "3–5",
+      "mean": 34.4,
+      "n": 3401
+    },
+    {
+      "label": "5–10",
+      "mean": 31.4,
+      "n": 3874
+    },
+    {
+      "label": "10–20",
+      "mean": 32.3,
+      "n": 3911
+    },
+    {
+      "label": "20–30",
+      "mean": 37.7,
+      "n": 2106
+    },
+    {
+      "label": "30+",
+      "mean": 43.2,
+      "n": 2052
+    }
+  ],
+  "layers": [
+    {
+      "set": "audio",
+      "label": "Audio",
+      "r2": 0.084
+    },
+    {
+      "set": "audio + genre",
+      "label": "+ Genre",
+      "r2": 0.149
+    },
+    {
+      "set": "audio + genre + age",
+      "label": "+ Age",
+      "r2": 0.217
+    },
+    {
+      "set": "audio + genre + subgenre + age",
+      "label": "+ Subgenre",
+      "r2": 0.282
+    }
+  ],
+  "testR2": 0.294,
+  "chapters": [
+    {
+      "id": "cover",
+      "title": "What Makes a Song Popular on Spotify?",
+      "sub": "28,351 songs · 471 playlists · 6 genres",
+      "members": [
+        {
+          "name": "Srujana",
+          "part": "Part 1 · Data preparation"
+        },
+        {
+          "name": "Rachel",
+          "part": "Part 2 · Clusters"
+        },
+        {
+          "name": "Ryan",
+          "part": "Part 3 · Regression"
+        },
+        {
+          "name": "Joschka",
+          "part": "Part 4 · Classification"
+        }
+      ],
+      "callouts": []
+    },
+    {
+      "id": "raw",
+      "tab": "Raw material",
+      "part": "Part 1 · Srujana",
+      "title": "From 32,833 playlist rows to 28,351 songs",
+      "callouts": [],
+      "beats": [
+        {
+          "label": "1.1 · Clean the rows, one row per song",
+          "steps": [
+            {
+              "head": "32,833 raw rows (23 cols)",
+              "text": "Each row is one (song, playlist) pair, so a song in many playlists repeats.",
+              "legend": "White = same song, another playlist",
+              "card": {
+                "kicker": "Raw schema",
+                "value": "32,833 × 23",
+                "note": "Rows × columns"
+              },
+              "title": "Raw Playlist Rows"
+            },
+            {
+              "head": "−5 missing track / artist → 32,828",
+              "text": "5 rows without a track or artist name are dropped.",
+              "card": {
+                "kicker": "Validation filter",
+                "value": "32,828",
+                "badge": "−5 missing rows"
+              },
+              "title": "Drop Missing Metadata",
+              "skip": true
+            },
+            {
+              "head": "~90% in 1 playlist (25,535)",
+              "text": "The number of playlists a song is in becomes its exposure measure.",
+              "reach": [
+                25535,
+                2112,
+                481,
+                130,
+                51,
+                34,
+                7,
+                2
+              ],
+              "card": {
+                "kicker": "Songs in only 1 playlist",
+                "value": "~90%",
+                "rows": [
+                  {
+                    "text": "1 playlist · 25,535",
+                    "dot": "green"
+                  },
+                  {
+                    "text": "2 playlists · 2,112"
+                  },
+                  {
+                    "text": "3 playlists · 481"
+                  },
+                  {
+                    "text": "4–8 · 130 / 51 / 34 / 7 / 2"
+                  }
+                ]
+              },
+              "title": "Playlist Exposure Reach",
+              "skip": true
+            },
+            {
+              "head": "32,828 → 28,352 songs (0/1 genres)",
+              "text": "One row per song. A song can sit in several genres, so it gets 6 genre flags (0/1) instead of one genre.",
+              "card": {
+                "kicker": "Multi-label genres",
+                "value": "28,352",
+                "note": "Songs, one row each",
+                "flags": {
+                  "track_id": "0sf12qNH5qcw8qpgymFOqD",
+                  "song": "Blinding Lights",
+                  "artist": "The Weeknd",
+                  "genres": [
+                    "EDM",
+                    "Latin",
+                    "Pop",
+                    "R&B",
+                    "Rap",
+                    "Rock"
+                  ],
+                  "bits": [
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "title": "Deduplicate & 0/1 Genres",
+              "skip": true
+            },
+            {
+              "head": "32,833 rows → 28,351 songs",
+              "text": "5 rows without a name are dropped, a song's repeats across playlists merge into one row (~90% of songs sit in only 1 playlist), and one corrupt track (tempo 0, 4 s) is removed.",
+              "card": {
+                "kicker": "Clean dataset",
+                "value": "28,351",
+                "rows": [
+                  {
+                    "text": "−5 missing rows"
+                  },
+                  {
+                    "text": "Repeats merged · ~90% in 1 playlist"
+                  }
+                ],
+                "badge": "−1 corrupt track",
+                "badgeKind": "amber",
+                "em": true
+              },
+              "title": "From Playlist Rows to Songs",
+              "tag": "0 BPM · 4 s"
+            }
+          ],
+          "id": "01.1"
+        },
+        {
+          "id": "01.2",
+          "label": "1.2 · Edge cases & hit labels",
+          "steps": [
+            {
+              "title": "Retain Zero Popularity",
+              "skip": true,
+              "head": "Pop = 0 retained (9.2%)",
+              "kept": "Pop 0 · 9.2% · kept",
+              "text": "9.2% of songs have popularity 0. Almost all sit in one playlist: hardly streamed, not data errors. Parts 3 and 4 run their models with and without them.",
+              "card": {
+                "kicker": "Zero-pop cohort",
+                "value": "9.2%",
+                "note": "Mostly 1 playlist · tested in P3–P4"
+              }
+            },
+            {
+              "title": "Song Age & Zero Popularity",
+              "head": "Age at 2020-01-29 · pop 0 kept",
+              "text": "Song age runs to the snapshot day, 29 January 2020; 6% of songs only have a release year, filled with mid-period (1 July, or the 15th) and flagged. The 9.2% of songs with popularity 0 stay in: Parts 3 and 4 test them both ways.",
+              "mark": "6% year-only → 07-01 · day 15",
+              "card": {
+                "kicker": "Reference date",
+                "value": "2020-01-29",
+                "rows": [
+                  {
+                    "text": "Pop 0 · 9.2% · kept",
+                    "dot": "slate"
+                  }
+                ],
+                "badge": "6% year-only flagged",
+                "badgeKind": "amber"
+              }
+            },
+            {
+              "title": "Dual Hit Thresholds",
+              "skip": true,
+              "head": "Hit labels (≥ 60 & ≥ 70)",
+              "text": "22.6% of songs reach popularity 60 or more, 9.3% reach 70 or more. Both labels are kept; Joschka (Part 4) picks one and explains why.",
+              "card": {
+                "kicker": "Hit candidates",
+                "pills": [
+                  {
+                    "text": "Pop ≥ 60 · 22.6%",
+                    "on": true
+                  },
+                  {
+                    "text": "Pop ≥ 70 · 9.3%",
+                    "on": false
+                  }
+                ],
+                "note": "Handoff to Part 4 (Joschka)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "01.3",
+          "label": "1.3 · Song groups & the shared split",
+          "steps": [
+            {
+              "title": "Group Song Versions",
+              "skip": true,
+              "head": "28,351 tracks → 26,158 groups",
+              "text": "Versions of the same song (same name and artist), such as an album version and a single, get one song_group number, so they cannot land on both sides of the train/test split. 1,750 groups hold more than one version.",
+              "versions": [
+                "Album",
+                "Single",
+                "Remaster"
+              ],
+              "lock": "song_group",
+              "card": {
+                "kicker": "Version clusters",
+                "value": "26,158",
+                "pills": [
+                  {
+                    "text": "Album + Single → 1 group",
+                    "on": true
+                  }
+                ]
+              }
+            },
+            {
+              "title": "GroupShuffleSplit 80/20",
+              "skip": true,
+              "head": "Group-locked 80/20 split",
+              "text": "GroupShuffleSplit (random_state 42) sends every song_group to one side: 22,694 songs for training, 5,657 for testing. The whole group works on this one split.",
+              "split": [
+                "Train 80%",
+                "Test 20%"
+              ],
+              "card": {
+                "kicker": "Shared split",
+                "rows": [
+                  {
+                    "text": "Train (80%): 22,694",
+                    "dot": "green"
+                  },
+                  {
+                    "text": "Test (20%): 5,657",
+                    "dot": "cyan"
+                  }
+                ],
+                "badge": "GroupShuffleSplit",
+                "badgeKind": "mono"
+              }
+            },
+            {
+              "title": "Group-Locked Split",
+              "head": "26,158 groups → 80/20 split",
+              "text": "Album, single and remaster versions share one song_group; GroupShuffleSplit sends each group to one side: 22,694 train, 5,657 test, none shared. Hit share 22.6% vs 22.8%.",
+              "shield": "0 overlap",
+              "card": {
+                "kicker": "Leakage & balance",
+                "rows": [
+                  {
+                    "text": "Train 22,694 · hit 22.6%",
+                    "dot": "green"
+                  },
+                  {
+                    "text": "Test 5,657 · hit 22.8%",
+                    "dot": "cyan"
+                  }
+                ],
+                "pills": [
+                  {
+                    "text": "0 shared groups · P2–P4",
+                    "on": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "drawer": {
+        "title": "Code drawer // data preparation",
+        "sub": "Part 1 · Srujana · pandas",
+        "foot": "Output: songs_clean // 28,351 songs × 57 columns, unscaled",
+        "steps": [
+          {
+            "title": "Load the raw table",
+            "text": "Each row is one song inside one playlist, so popular songs appear more than once.",
+            "code": [
+              {
+                "file": "src/content/code/cell-03.py",
+                "cellIndex": 3,
+                "active": [
+                  2,
+                  5
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "rows",
+                "value": "32,833"
+              },
+              {
+                "label": "columns",
+                "value": "23"
+              }
+            ],
+            "meter": "32,833"
+          },
+          {
+            "title": "Drop rows without a name",
+            "text": "Only track name, artist and album name have gaps, all in the same few rows.",
+            "code": [
+              {
+                "file": "src/content/code/cell-06.py",
+                "cellIndex": 6,
+                "active": [
+                  2,
+                  4
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "rows",
+                "value": "32,833 → 32,828"
+              },
+              {
+                "label": "removed",
+                "value": "5"
+              }
+            ],
+            "meter": "32,828"
+          },
+          {
+            "title": "One row per song",
+            "text": "Repeats of a track_id collapse into one row with its playlist count, main genre and genre dummies.",
+            "code": [
+              {
+                "file": "src/content/code/cell-15.py",
+                "cellIndex": 15,
+                "active": [
+                  23,
+                  28
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "rows → songs",
+                "value": "32,828 → 28,352"
+              },
+              {
+                "label": "columns",
+                "value": "50"
+              }
+            ],
+            "meter": "28,352"
+          },
+          {
+            "title": "Quality checks",
+            "text": "One track with tempo 0 that lasts 4,000 ms is removed. Songs with popularity 0 stay.",
+            "code": [
+              {
+                "file": "src/content/code/cell-25.py",
+                "cellIndex": 25,
+                "active": [
+                  2,
+                  5
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "songs",
+                "value": "28,352 → 28,351"
+              },
+              {
+                "label": "popularity 0, kept",
+                "value": "9.2%"
+              }
+            ],
+            "meter": "28,351"
+          },
+          {
+            "title": "Release dates and song age",
+            "text": "Year-only dates become 1 July, year-and-month dates the 15th. Age runs to the snapshot day, 29 January 2020.",
+            "code": [
+              {
+                "file": "src/content/code/cell-34.py",
+                "cellIndex": 34,
+                "active": [
+                  11,
+                  16
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "full dates",
+                "value": "26,670"
+              },
+              {
+                "label": "release years",
+                "value": "1957 – 2020"
+              }
+            ],
+            "meter": "28,351"
+          },
+          {
+            "title": "Hit labels and song groups",
+            "text": "A hit is popularity of at least 60, or the stricter 70. Versions of one song share a song group.",
+            "code": [
+              {
+                "file": "src/content/code/cell-51.py",
+                "cellIndex": 51,
+                "active": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "file": "src/content/code/cell-54.py",
+                "cellIndex": 54,
+                "active": [
+                  2,
+                  5
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "hit60",
+                "value": "22.6%"
+              },
+              {
+                "label": "hit70",
+                "value": "9.3%"
+              },
+              {
+                "label": "song groups",
+                "value": "26,158"
+              }
+            ],
+            "meter": "28,351"
+          },
+          {
+            "title": "Train / test split, clean table",
+            "text": "Songs are split by song group, so no version of a test song is seen in training.",
+            "code": [
+              {
+                "file": "src/content/code/cell-57.py",
+                "cellIndex": 57,
+                "active": [
+                  4,
+                  7
+                ]
+              },
+              {
+                "file": "src/content/code/cell-59.py",
+                "cellIndex": 59,
+                "active": [
+                  8,
+                  9
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "train",
+                "value": "22,694"
+              },
+              {
+                "label": "test",
+                "value": "5,657"
+              },
+              {
+                "label": "groups in both",
+                "value": "0"
+              }
+            ],
+            "meter": "28,351"
+          }
+        ]
+      }
+    },
+    {
+      "id": "types",
+      "tab": "Clusters",
+      "part": "Part 2 · Rachel · 1 / 2",
+      "title": "Six sound types, blurred edges",
+      "stat": "1.8% explained",
+      "statLabel": "Popularity explained by sound type // silhouette 0.159: groups overlap",
+      "text": "k-means sorts the songs into six sound types from nine audio features. The groups overlap, and they barely split popular from unpopular songs: each holds 18.7–27.1% hits, except instrumental tracks with only 6.4%. Songs with vocals do better.",
+      "card": {
+        "kind": "types",
+        "value": "6.4% → 27.1% hits",
+        "label": "Share of hits in each sound type // popularity ≥ 60",
+        "foot": "Cloud size = share of songs · green = hits // positions are a sketch, not PCA"
+      },
+      "callouts": [
+        {
+          "at": "t0",
+          "side": 0,
+          "dy": -6,
+          "text": "Instrumental"
+        },
+        {
+          "at": "t1",
+          "side": 0,
+          "dy": -6,
+          "text": "Live"
+        },
+        {
+          "at": "t2",
+          "side": 0,
+          "dy": -6,
+          "text": "Loud"
+        },
+        {
+          "at": "t3",
+          "side": 0,
+          "dy": -6,
+          "text": "Calm"
+        },
+        {
+          "at": "t4",
+          "side": 0,
+          "dy": -6,
+          "text": "Rap"
+        },
+        {
+          "at": "t5",
+          "side": 0,
+          "dy": -6,
+          "text": "Happy"
+        }
+      ],
+      "drawer": {
+        "title": "Code drawer // sound types",
+        "sub": "Part 2 · Rachel · scikit-learn",
+        "foot": "Metrics: k = 6 | silhouette = 0.159 | sound type explains 1.8%",
+        "steps": [
+          {
+            "title": "Nine audio features, scaled on training songs",
+            "text": "Length, key, mode, genre, age and popularity are left out, so the groups are built from sound only.",
+            "code": [
+              {
+                "file": "src/content/code/cell-65.py",
+                "cellIndex": 65,
+                "active": [
+                  5,
+                  6
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "features",
+                "value": "9"
+              }
+            ]
+          },
+          {
+            "title": "Six groups",
+            "text": "Elbow and silhouette both point to k = 6; every song gets the nearest group centre.",
+            "code": [
+              {
+                "file": "src/content/code/cell-70.py",
+                "cellIndex": 70,
+                "active": [
+                  2,
+                  3
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "k",
+                "value": "6"
+              },
+              {
+                "label": "silhouette",
+                "value": "0.159"
+              }
+            ]
+          },
+          {
+            "title": "How much popularity they explain",
+            "text": "The differences are significant with 28,351 songs, but small.",
+            "code": [
+              {
+                "file": "src/content/code/cell-81.py",
+                "cellIndex": 81,
+                "active": [
+                  22,
+                  24
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "explained",
+                "value": "1.8%"
+              },
+              {
+                "label": "H",
+                "value": "545.1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "decades",
+      "part": "Part 2 · Rachel · 2 / 2",
+      "title": "Release decade draws a U",
+      "stat": "49 → 34 → 43",
+      "statLabel": "Median popularity // before 1990 · 2000s · 2010s",
+      "text": "Songs released before 1990 are the most popular, the 2000s the least, the 2010s high again. The dip shows up inside all six sound types, so sound is not the cause. The old songs are classics that survived into today's playlists, and the data is one snapshot from January 2020: it shows no trend over time.",
+      "card": {
+        "kind": "decades",
+        "value": "U-shape",
+        "label": "Median popularity by release decade",
+        "foot": "Columns: height = median, green = hits // hits: 31.5% · 20.4% · 18.1% · 22.8%"
+      },
+      "callouts": [
+        {
+          "at": "b0",
+          "side": 0,
+          "dy": 16,
+          "text": "< 1990"
+        },
+        {
+          "at": "b1",
+          "side": 0,
+          "dy": 16,
+          "text": "1990s"
+        },
+        {
+          "at": "b2",
+          "side": 0,
+          "dy": 16,
+          "text": "2000s"
+        },
+        {
+          "at": "b3",
+          "side": 0,
+          "dy": 16,
+          "text": "2010s"
+        }
+      ],
+      "drawer": {
+        "title": "Code drawer // release decades",
+        "sub": "Part 2 · Rachel · pandas",
+        "foot": "Single snapshot: January 2020",
+        "steps": [
+          {
+            "title": "Four release decades",
+            "text": "Years before 1990 are pooled: each has only a few songs.",
+            "code": [
+              {
+                "file": "src/content/code/cell-84.py",
+                "cellIndex": 84,
+                "active": [
+                  1,
+                  3
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "before 1990",
+                "value": "49"
+              },
+              {
+                "label": "2000s",
+                "value": "34"
+              }
+            ]
+          },
+          {
+            "title": "The U inside every sound type",
+            "text": "Songs from the 2000s are the least popular in all six groups.",
+            "code": [
+              {
+                "file": "src/content/code/cell-88.py",
+                "cellIndex": 88,
+                "active": [
+                  2,
+                  3
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "2000s, by type",
+                "value": "26–37"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "models",
+      "tab": "Regression",
+      "part": "Part 3 · Ryan · 1 / 3",
+      "title": "Trees beat straight lines",
+      "stat": "12.6% → 21.7% R²",
+      "statLabel": "Linear vs XGBoost // 5-fold GroupKFold CV",
+      "text": "Seven models predict popularity (0–100) from audio, genre and age, each scored on song groups it has not seen. Straight-line models stop at 12.6%; tree models reach 21.7%, because they can follow curved effects such as song age.",
+      "card": {
+        "kind": "models",
+        "value": "XGBoost 21.7%",
+        "label": "Cross-validated R² // audio + genre + age",
+        "foot": "+ Age: linear 0.126 → 0.126 // XGBoost 0.149 → 0.217"
+      },
+      "callouts": [],
+      "drawer": {
+        "title": "Code drawer // models",
+        "sub": "Part 3 · Ryan · scikit-learn, XGBoost",
+        "foot": "Metrics: CV R² = 0.282 | test R² = 0.294 | MAE = 16.35",
+        "steps": [
+          {
+            "title": "Cross-validated by song group",
+            "text": "Every model is scored with 5-fold GroupKFold, so versions of one song never sit in two folds. Scaling is learned inside each fold.",
+            "code": [
+              {
+                "file": "src/content/code/cell-117.py",
+                "cellIndex": 117,
+                "active": [
+                  30,
+                  33
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "linear",
+                "value": "12.6%"
+              },
+              {
+                "label": "XGBoost",
+                "value": "21.7%"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "assembly",
+      "part": "Part 3 · Ryan · 2 / 3",
+      "title": "What explains popularity",
+      "stat": "8.4% → 28.2% R²",
+      "statLabel": "Explained variance // XGBoost, 5-fold GroupKFold CV",
+      "text": "Each record adds one group of features to the one below: audio alone explains 8.4%; genre, age and subgenre lift it to 28.2%. Rachel's six sound types (faint top layer) add nothing: they are built from the same audio features.",
+      "card": {
+        "kind": "layers",
+        "value": "R² 28.2%",
+        "label": "Cross-validated R² per feature set",
+        "foot": "+ Clusters (Part 2): 28.2% → 28.2% // no new information"
+      },
+      "callouts": [
+        {
+          "at": "axis",
+          "text": "Ascending from 8.4% to 28.2% R²"
+        }
+      ],
+      "drawer": {
+        "title": "Code drawer // feature sets",
+        "sub": "Part 3 · Ryan · scikit-learn, XGBoost",
+        "foot": "Metrics: CV R² = 0.282 | test R² = 0.294 | MAE = 16.35",
+        "steps": [
+          {
+            "title": "Five feature sets",
+            "text": "Each set adds one group of features. The stack shows the four that build on each other; audio + genre + age + playlists (0.244) is left out, because the best set has no playlist count.",
+            "code": [
+              {
+                "file": "src/content/code/cell-102.py",
+                "cellIndex": 102,
+                "active": [
+                  7,
+                  12
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "audio",
+                "value": "8.4%"
+              },
+              {
+                "label": "+ genre",
+                "value": "14.9%"
+              },
+              {
+                "label": "+ age",
+                "value": "21.7%"
+              }
+            ]
+          },
+          {
+            "title": "Sound types from Part 2",
+            "text": "Rachel's 6 k-means clusters become six 0/1 columns and are added to two feature sets, scored exactly like Steps 5 and 6.",
+            "code": [
+              {
+                "file": "src/content/code/cell-123.py",
+                "cellIndex": 123,
+                "active": [
+                  12,
+                  15
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "audio + clusters",
+                "value": "8.3%"
+              },
+              {
+                "label": "best + clusters",
+                "value": "28.2%"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conclusion",
+      "part": "Part 3 · Ryan · 3 / 3",
+      "title": "Pull back: most of popularity is not in the data",
+      "stat": "70.6% unexplained",
+      "statLabel": "Test songs // outside the best model",
+      "text": "On unseen test songs the best model explains 29.4% and is off by about 16 points. The rest is what the data cannot see: artist fame, marketing, timing. Part 4 asks an easier question: hit or not?",
+      "card": {
+        "kind": "test",
+        "value": "29.4%",
+        "label": "Explained on test songs // the glowing core",
+        "foot": "Predictions are off by about 16 points (MAE 16.35)"
+      },
+      "callouts": [
+        {
+          "at": "sphere",
+          "text": "70.6% unexplained variance (outer sphere)"
+        },
+        {
+          "at": "core",
+          "text": "Glowing 29.4% vinyl core"
+        }
+      ],
+      "drawer": {
+        "title": "Code drawer // the best model",
+        "sub": "Part 3 · Ryan",
+        "foot": "Metrics: test R² = 0.294 | RMSE = 19.86 | MAE = 16.35",
+        "steps": [
+          {
+            "title": "Pick the best model before the test set",
+            "text": "The best combination is chosen by CV R², then scored once on the unseen test songs.",
+            "code": [
+              {
+                "file": "src/content/code/cell-120.py",
+                "cellIndex": 120,
+                "active": [
+                  24,
+                  26
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "CV R²",
+                "value": "0.282"
+              },
+              {
+                "label": "test R²",
+                "value": "0.294"
+              },
+              {
+                "label": "MAE",
+                "value": "16.35"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hits",
+      "tab": "Hits",
+      "part": "Part 4 · Joschka · 1 / 3",
+      "title": "Hit or not?",
+      "stat": "22.6% hits",
+      "statLabel": "Popularity ≥ 60 // 9.3% at ≥ 70: too rare",
+      "text": "Part 4 turns popularity into a yes/no label. Joschka uses ≥ 60: 22.6% of songs are hits, enough to learn from; at ≥ 70 only 9.3% are. Features and song-group split are the same as in Part 3.",
+      "card": {
+        "kind": "plain",
+        "value": "22.6% / 9.3%",
+        "label": "Songs that count as hits // popularity ≥ 60 / ≥ 70",
+        "foot": "Green dots = hits (HIT toggle in the code drawer) // Part 4 models use hit ≥ 60"
+      },
+      "callouts": [
+        {
+          "at": "sphere",
+          "text": "Green = hit · grey = not a hit"
+        }
+      ],
+      "drawer": {
+        "title": "Code drawer // hit labels",
+        "sub": "Part 1 · Srujana (labels) · Part 4 · Joschka",
+        "foot": "Hit labels are made in Part 1 and used by Part 4",
+        "toggle": true,
+        "steps": [
+          {
+            "title": "Hit labels",
+            "text": "Two thresholds: 60 gives more hits to learn from, 70 is closer to a real hit.",
+            "code": [
+              {
+                "file": "src/content/code/cell-51.py",
+                "cellIndex": 51,
+                "active": [
+                  2,
+                  3
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "hit60",
+                "value": "22.6%"
+              },
+              {
+                "label": "hit70",
+                "value": "9.3%"
+              }
+            ]
+          },
+          {
+            "title": "Hit share in the clean data",
+            "text": "Joschka counts both labels on the 28,351 songs before choosing one.",
+            "code": [
+              {
+                "file": "src/content/code/cell-129.py",
+                "cellIndex": 129,
+                "active": [
+                  9,
+                  13
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "hit60",
+                "value": "22.63%"
+              },
+              {
+                "label": "hit70",
+                "value": "9.29%"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hitModels",
+      "part": "Part 4 · Joschka · 2 / 3",
+      "title": "Accuracy flatters: the models play it safe",
+      "stat": "31.9% of hits found",
+      "statLabel": "XGBoost, the best model // default threshold, 5-fold CV",
+      "text": "Five classifiers, scored on song groups they have not seen. A baseline that always says \"no hit\" is already right 77.4% of the time, so accuracy says little. ROC-AUC shows XGBoost ranks hits best, but at the default threshold it is cautious: 68.8% of its picks are hits, yet it finds only 31.9% of them.",
+      "card": {
+        "kind": "auc",
+        "value": "XGBoost 0.8157",
+        "label": "Cross-validated ROC-AUC // 0.5 = guessing",
+        "foot": "XGBoost: precision 68.8% · recall 31.9% // Baseline: accuracy 77.4%, finds no hits"
+      },
+      "callouts": [
+        {
+          "at": "flag",
+          "side": 1,
+          "dy": 0,
+          "text": "Flagged as hit"
+        },
+        {
+          "at": "plane",
+          "side": 1,
+          "dy": 0,
+          "text": "Default threshold"
+        },
+        {
+          "at": "miss",
+          "side": 1,
+          "dy": 0,
+          "text": "Missed hits"
+        }
+      ],
+      "drawer": {
+        "title": "Code drawer // classifiers",
+        "sub": "Part 4 · Joschka · scikit-learn, XGBoost",
+        "foot": "Metrics: CV ROC-AUC = 0.8157 | precision = 68.80% | recall = 31.91%",
+        "steps": [
+          {
+            "title": "Five classifiers, scored by song group",
+            "text": "Same features as the best Part 3 model (audio, genre, subgenre, age) and the same 5-fold GroupKFold.",
+            "code": [
+              {
+                "file": "src/content/code/cell-131.py",
+                "cellIndex": 131,
+                "active": [
+                  45,
+                  49
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "ROC-AUC",
+                "value": "0.8157"
+              },
+              {
+                "label": "recall",
+                "value": "31.91%"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "hitTuned",
+      "part": "Part 4 · Joschka · 3 / 3",
+      "title": "Tuned to catch hits",
+      "stat": "63.80% of hits found",
+      "statLabel": "Test songs // weighted XGBoost, threshold 0.5466",
+      "text": "Hits are weighted 3.43 times and the threshold moves to 0.5466, chosen on cross-validation: some precision is traded for recall. On unseen test songs the model finds 63.80% of hits, and 51.83% of the songs it flags are hits, against 22.80% by chance. Accuracy falls to 78.22%; ROC-AUC 0.8132 matches cross-validation.",
+      "card": {
+        "kind": "tuned",
+        "value": "51.83% / 63.80%",
+        "label": "Precision / recall on test songs // weighted XGBoost",
+        "foot": "Grey: default · green: weighted + tuned // both from 5-fold CV · test F1 0.5719"
+      },
+      "callouts": [
+        {
+          "at": "flag",
+          "side": 1,
+          "dy": 0,
+          "text": "Flagged as hit"
+        },
+        {
+          "at": "plane",
+          "side": 1,
+          "dy": 0,
+          "text": "New threshold"
+        },
+        {
+          "at": "miss",
+          "side": 1,
+          "dy": 0,
+          "text": "Missed hits"
+        }
+      ],
+      "drawer": {
+        "title": "Code drawer // tuning",
+        "sub": "Part 4 · Joschka",
+        "foot": "Metrics: test precision = 51.83% | recall = 63.80% | ROC-AUC = 0.8132",
+        "steps": [
+          {
+            "title": "Weight hits, tune the threshold",
+            "text": "Hits get the weight non-hits / hits; the threshold with the best F1 on out-of-fold predictions is kept.",
+            "code": [
+              {
+                "file": "src/content/code/cell-133.py",
+                "cellIndex": 133,
+                "active": [
+                  25,
+                  25
+                ]
+              },
+              {
+                "file": "src/content/code/cell-133.py",
+                "cellIndex": 133,
+                "active": [
+                  50,
+                  52
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "weight",
+                "value": "3.43"
+              },
+              {
+                "label": "threshold",
+                "value": "0.5466"
+              }
+            ]
+          },
+          {
+            "title": "Score once on the test set",
+            "text": "The final model is trained on all training songs and applied to the test songs with the tuned threshold.",
+            "code": [
+              {
+                "file": "src/content/code/cell-135.py",
+                "cellIndex": 135,
+                "active": [
+                  43,
+                  44
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "precision",
+                "value": "51.83%"
+              },
+              {
+                "label": "recall",
+                "value": "63.80%"
+              },
+              {
+                "label": "ROC-AUC",
+                "value": "0.8132"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "thanks",
+      "tab": "Thank you",
+      "title": "Thank you. Questions?",
+      "sub": "Sound matters least · context more · the rest is outside the data",
+      "members": [
+        {
+          "name": "Srujana",
+          "part": "Part 1 · Data preparation"
+        },
+        {
+          "name": "Rachel",
+          "part": "Part 2 · Clusters"
+        },
+        {
+          "name": "Ryan",
+          "part": "Part 3 · Regression"
+        },
+        {
+          "name": "Joschka",
+          "part": "Part 4 · Classification"
+        }
+      ],
+      "callouts": []
+    }
+  ],
+  "hits": [
+    {
+      "threshold": 60,
+      "share": 0.226
+    },
+    {
+      "threshold": 70,
+      "share": 0.093
+    }
+  ],
+  "models": [
+    {
+      "label": "Mean",
+      "r2": 0
+    },
+    {
+      "label": "Linear",
+      "r2": 0.126
+    },
+    {
+      "label": "Tree",
+      "r2": 0.142
+    },
+    {
+      "label": "Random forest",
+      "r2": 0.216
+    },
+    {
+      "label": "XGBoost",
+      "r2": 0.217
+    }
+  ],
+  "clusters": {
+    "label": "+ Clusters",
+    "r2": 0.282
+  },
+  "hitModels": [
+    {
+      "label": "Baseline",
+      "auc": 0.5
+    },
+    {
+      "label": "Logistic",
+      "auc": 0.7881
+    },
+    {
+      "label": "Tree",
+      "auc": 0.7231
+    },
+    {
+      "label": "Random forest",
+      "auc": 0.8057
+    },
+    {
+      "label": "XGBoost",
+      "auc": 0.8157
+    }
+  ],
+  "hitTuned": [
+    {
+      "label": "Precision",
+      "pct": 68.8,
+      "dim": true
+    },
+    {
+      "label": "Recall",
+      "pct": 31.91,
+      "dim": true
+    },
+    {
+      "label": "Precision",
+      "pct": 51.03
+    },
+    {
+      "label": "Recall",
+      "pct": 63.84
+    }
+  ],
+  "soundTypes": [
+    {
+      "label": "Instrumental electronic",
+      "short": "Instr.",
+      "share": 8,
+      "hits": 6.4
+    },
+    {
+      "label": "Live recordings",
+      "short": "Live",
+      "share": 6.5,
+      "hits": 18.7
+    },
+    {
+      "label": "Loud & intense",
+      "short": "Loud",
+      "share": 25.4,
+      "hits": 22
+    },
+    {
+      "label": "Calm acoustic",
+      "short": "Calm",
+      "share": 14.4,
+      "hits": 23.5
+    },
+    {
+      "label": "Rap / spoken",
+      "short": "Rap",
+      "share": 13.3,
+      "hits": 23.7
+    },
+    {
+      "label": "Happy & danceable",
+      "short": "Happy",
+      "share": 32.4,
+      "hits": 27.1
+    }
+  ],
+  "decades": [
+    {
+      "label": "before 1990",
+      "short": "< 1990",
+      "median": 49,
+      "hits": 31.5,
+      "n": 2007
+    },
+    {
+      "label": "1990s",
+      "short": "1990s",
+      "median": 42,
+      "hits": 20.4,
+      "n": 2081
+    },
+    {
+      "label": "2000s",
+      "short": "2000s",
+      "median": 34,
+      "hits": 18.1,
+      "n": 3807
+    },
+    {
+      "label": "2010s (+2020)",
+      "short": "2010s",
+      "median": 43,
+      "hits": 22.8,
+      "n": 20456
+    }
+  ]
+}

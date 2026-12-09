@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090c">
+  <title>Hit Anatomy · What makes a song popular on Spotify?</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2215%22 fill=%22%23111%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%225%22 fill=%22%231db954%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/styles.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/" } }
+  </script>
+  <script src="vendor/gsap/gsap.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#left">Skip to content</a>
+  <canvas id="scene" role="img" aria-label="3D record, drag to rotate"></canvas>
+  <div class="fx" aria-hidden="true"><i class="aurora"></i></div>
+
+  <div class="grid" aria-hidden="true">
+    <div class="cols"></div>
+  </div>
+  <svg id="leaders" class="leaders" aria-hidden="true"></svg>
+  <div id="callouts" class="callouts" aria-hidden="true"></div>
+
+  <header class="top">
+    <nav id="tabs" class="tabs" aria-label="Chapters"></nav>
+  </header>
+
+  <main id="left" class="left" tabindex="-1" aria-live="polite"><p class="loading">Loading the record…</p></main>
+
+  <aside id="card" class="card" aria-live="polite"></aside>
+
+  <aside id="drawer" class="drawer" aria-label="Code drawer" hidden></aside>
+
+  <figure id="handcam" class="handcam" hidden>
+    <video id="handvideo" playsinline muted></video>
+    <canvas id="handview" width="240" height="180" aria-label="Webcam with tracked hand"></canvas>
+    <figcaption id="handstatus" aria-live="polite">HAND MODE</figcaption>
+  </figure>
+
+  <footer class="dock" aria-label="Controls">
+    <button class="key" id="prev" aria-label="Previous chapter">←</button>
+    <button class="key" id="next" aria-label="Next chapter">→</button>
+    <span class="sep"></span>
+    <button class="hint" data-key="c"><kbd>C</kbd><span class="lbl">Code</span></button>
+    <button class="hint" data-key="v"><kbd>V</kbd><span class="lbl">Hand</span></button>
+    <button class="hint" data-key=" " aria-label="Pause or play"><kbd>Space</kbd><span class="lbl" id="playlabel">Pause</span></button>
+    <button class="hint" data-key="h"><kbd>H</kbd><span class="lbl">Heatmap</span></button>
+    <button class="hint" data-key="g"><kbd>G</kbd><span class="lbl">Grid</span></button>
+  </footer>
+</body>
+</html>
