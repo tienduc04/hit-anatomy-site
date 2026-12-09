@@ -1,0 +1,21 @@
+k_values = list(range(2, 11))
+inertias, silhouettes = [], []
+rng = np.random.RandomState(RANDOM_STATE)
+sample_idx = rng.choice(len(X_train), size=min(5000, len(X_train)), replace=False)
+for k in k_values:
+    km = KMeans(n_clusters=k, n_init=10, random_state=RANDOM_STATE).fit(X_train)
+    inertias.append(km.inertia_)
+    silhouettes.append(silhouette_score(X_train[sample_idx], km.labels_[sample_idx]))
+fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+axes[0].plot(k_values, inertias, marker="o")
+axes[0].set_title("Elbow method")
+axes[0].set_xlabel("Number of groups (k)")
+axes[0].set_ylabel("Inertia (lower = tighter groups)")
+axes[1].plot(k_values, silhouettes, marker="o", color="darkorange")
+axes[1].set_title("Silhouette score")
+axes[1].set_xlabel("Number of groups (k)")
+axes[1].set_ylabel("Silhouette (higher = better separated)")
+plt.tight_layout()
+save_chart(fig, "01_choose_k")
+print(pd.DataFrame({"k": k_values, "inertia": np.round(inertias, 0),
+                    "silhouette": np.round(silhouettes, 3)}).to_string(index=False))

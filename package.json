@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "code": "node scripts/extract-code.mjs",
+    "songs": "node scripts/build-songs.mjs",
     "test": "node --test scripts/code.test.mjs scripts/hands.test.mjs",
     "dev": "python -m http.server 5173",
     "disc": "D:/Tools/blender-5.3.0-windows-x64/blender.exe -b --factory-startup -P blender/build_disc.py -- public/disc.glb"

@@ -11,24 +11,36 @@ const gsap = window.gsap;
 const $ = (s, el = document) => el.querySelector(s);
 const T = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.01 : 1; // duration scale
 const EM = new THREE.Color("#1db954");
-const GAP = 0.42; // distance between exploded layers
 
 // ---------- camera pose and scene state per chapter (everything gsap tweens lives in S)
-const POSES = {
+const D0 = { dist: 13, pitch: 0.12, yaw: 0.16, lookY: 0.05, shift: 0.04, hero: 0, sphere: 0, pull: 0, bloom: 0.6, cut: 0, rec: 0, dsize: 0.06, cutY: 0.62 };
+// lay = dot layout (buildLayouts); rec = record size (0 = out of the way of the dots); g_* = guide lines; plane = Part 4 threshold
+const POSES = Object.fromEntries(Object.entries({
   // hero = minimal cover page: record seen from above, half below the screen edge, only the LED rim glowing
-  // raw = beat 1.1: matte record with a 110° cutaway on the right (cut), no topo lines
-  cover:    { dist: 3.2, pitch: 1.42, yaw: 0.0, lookY: 0, shift: 0, hero: 1, age: 0, stack: 0, sphere: 0, pull: 0, core: 0, bloom: 0.22, topo: 0, cut: 0 },
-  thanks:   { dist: 3.2, pitch: 1.42, yaw: 0.0, lookY: 0, shift: 0, hero: 1, age: 0, stack: 0, sphere: 0, pull: 0, core: 0, bloom: 0.22, topo: 0, cut: 0 }, // the talk ends where it began
-  raw:      { dist: 5.8, pitch: 0.78, yaw: 0.0, lookY: 0, shift: 0.012, hero: 0, age: 0, stack: 0, sphere: 0, pull: 0, core: 0, bloom: 0.45, topo: 0, cut: 1 },
-  types:    { dist: 10.5, pitch: 0.8, yaw: 0.3, lookY: 0, shift: 0.05, hero: 0, age: 0, stack: 0, sphere: 0, core: 0, topo: 0, cut: 0, types: 1, pull: 0.4, bloom: 0.7, dec: 0 },
-  decades:  { dist: 8.5, pitch: 0.14, yaw: 0, lookY: 0.95, shift: 0.06, hero: 0, age: 0, stack: 0, sphere: 0, core: 0, topo: 0, cut: 0, types: 1, pull: 0.4, bloom: 0.7, dec: 1 },
-  models:   { dist: 6.6, pitch: 0.42, yaw: 0.5, lookY: 0, shift: 0.045, hero: 0, age: 0.35, stack: 0, sphere: 0, pull: 0, core: 0.2, bloom: 0.5, topo: 1, cut: 0 },
-  assembly: { dist: 9.0, pitch: 0.34, yaw: 0.5, lookY: 0.42, shift: 0.045, hero: 0, age: 0.35, stack: 1, sphere: 0, pull: 0, core: 0.2, bloom: 0.5, topo: 1, cut: 0 },
-  conclusion: { dist: 13.5, pitch: 0.32, yaw: 0.25, lookY: 0, shift: 0.045, hero: 0, age: 0.2, stack: 0, sphere: 1, pull: 1, core: 1, bloom: 1.0, topo: 1, cut: 0 },
-  hits:     { dist: 12.5, pitch: 0.32, yaw: 0.25, lookY: 0, shift: 0.045, hero: 0, age: 0, stack: 0, sphere: 1, pull: 1, core: 0, topo: 0, cut: 0, bloom: 0.9 },
-  hitModels: { dist: 11.5, pitch: 0.12, yaw: 0.4, lookY: 0, shift: -0.02, hero: 0, age: 0, stack: 0, sphere: 1, pull: 1, core: 0, topo: 0, cut: 0, bloom: 0.8, col: 1, plane: 1, cutY: 0.62 },
-  hitTuned: { dist: 11.5, pitch: 0.12, yaw: 0.4, lookY: 0, shift: -0.02, hero: 0, age: 0, stack: 0, sphere: 1, pull: 1, core: 0, topo: 0, cut: 0, bloom: 0.8, col: 1, plane: 1, cutY: 0.42 },
-};
+  // raw = beats 1.1–1.3: matte record with a 110° cutaway on the right (cut)
+  cover:      { dist: 3.2, pitch: 1.42, yaw: 0, lookY: 0, shift: 0, hero: 1, rec: 1, bloom: 0.22 },
+  raw:        { dist: 5.8, pitch: 0.78, yaw: 0, lookY: 0, shift: 0.012, rec: 1, bloom: 0.45, cut: 1 },
+  p1pop:      { lay: "hist", g_hist: 1, dsize: 0.055, dist: 11.5, lookY: -0.3 },
+  p1look:     { lay: "plx", g_plx: 1 },
+  p2q:        { lay: "blob", dist: 9.4, pitch: 0.4, bloom: 0.7 },
+  types:      { lay: "types", dist: 10.5, pitch: 0.8, yaw: 0.3, lookY: 0, bloom: 0.7, dsize: 0.06 },
+  p2small:    { lay: "overlap", dist: 10.5, pitch: 0.8, yaw: 0.3, lookY: 0, bloom: 0.7, dsize: 0.06 },
+  decades:    { lay: "decades", g_dec: 1 },
+  p2take:     { lay: "types", dist: 11.5, pitch: 0.7, yaw: 0.6, lookY: 0, bloom: 0.7, dsize: 0.06 },
+  p3cv:       { lay: "folds", g_lock: 1 },
+  models:     { lay: "scatter", g_axes: 1, g_mean: 1, g_lin: 1, g_tree: 1, dsize: 0.055 },
+  p3curve:    { lay: "curve", g_axes: 1, g_tr: 1, g_cv: 1, dsize: 0.035 },
+  assembly:   { lay: "ladder", g_axes: 1 },
+  p3zero:     { lay: "zeros", g_hist: 1, dsize: 0.055, dist: 11.5, lookY: -0.3 },
+  conclusion: { lay: "shell", dist: 13.5, pitch: 0.32, yaw: 0.25, lookY: 0, sphere: 1, bloom: 1.0 },
+  hits:       { lay: "hitShell", dist: 12.5, pitch: 0.32, yaw: 0.25, lookY: 0, sphere: 1, bloom: 0.9 },
+  hitModels:  { lay: "column", dist: 11.5, pitch: 0.12, yaw: 0.4, lookY: 0, shift: -0.02, bloom: 0.8, dsize: 0.085, plane: 1, cutY: 0.62 },
+  p4matrix:   { lay: "matrix", dist: 8, pitch: 0, yaw: 0, lookY: 0.15, shift: 0.03, g_matrix: 1, dsize: 0.05 },
+  hitTuned:   { lay: "column", dist: 11.5, pitch: 0.12, yaw: 0.4, lookY: 0, shift: -0.02, bloom: 0.8, dsize: 0.085, plane: 1, cutY: 0.42 },
+  p4test:     { lay: "matrixTest", dist: 9.6, pitch: 0, yaw: 0, lookY: 0.15, shift: 0.03, g_matrix: 1, dsize: 0.09 },
+  p4use:      { lay: "screen", dist: 7, pitch: 0.9, yaw: 0, lookY: 0, shift: 0.04, rec: 1, bloom: 0.7, dsize: 0.05 },
+  thanks:     { lay: "record", dist: 3.2, pitch: 1.42, yaw: 0, lookY: 0, shift: 0, hero: 1, rec: 1, bloom: 0.22 }, // the talk ends where it began
+}).map(([k, p]) => [k, { ...D0, ...p }]));
 // beats 1.1–1.3 = one run of 11 states (BEAT[n]); the talk walks the steps without "skip" in story.json (4 of 11). scan = laser lifts the 5 empty rows, expo = exposure staircase (songs per playlist count),
 // merge = repeats collapse, tier = 6 genre discs float up the glass rod, genre = 0/1 lighting, seal = cut closes,
 // glow = 6 even green rings on the closed record, anom = amber block leaves,
@@ -48,7 +60,7 @@ const BEAT = [
   { pitch: 0.75, scan: 1, merge: 1, seal: 1, anom: 1, split: 1 }, // 1.3 / 02
   { pitch: 0.85, scan: 1, merge: 1, seal: 1, anom: 1, split: 1, bal: 1 }, // 1.3 / 03
 ].map((b) => ({ ...B0, ...b }));
-const S = { ...POSES.cover, ...BEAT[0], heat: 0, share: 0, dragYaw: 0, dragPitch: 0, px: 0, py: 0, col: 0, plane: 0, cutY: 0.62, types: 0, dec: 0 };
+const S = { ...POSES.cover, ...BEAT[0], dragYaw: 0, dragPitch: 0, px: 0, py: 0, plane: 0, dots: 0, mix: 1 };
 
 // ---------- renderer, scene, bloom
 const canvas = $("#scene");
@@ -79,9 +91,8 @@ composer.addPass(new OutputPass());
 
 const world = new THREE.Group(); // spins
 scene.add(world);
-const rec = new THREE.Group(); // the record: GLB + topo lines + rim
+const rec = new THREE.Group(); // the record: GLB + rim
 world.add(rec);
-const stack = []; // 4 clones under the record for the assembly chapter
 
 const lineMat = (opacity) => new THREE.LineBasicMaterial({ color: EM, transparent: true, opacity, toneMapped: false, depthWrite: false });
 function circle(r, y, n = 160) {
@@ -90,69 +101,8 @@ function circle(r, y, n = 160) {
   return new THREE.BufferGeometry().setFromPoints(pts);
 }
 
-// ---------- topographic soundwave rings: height = average popularity of that age group (U-curve)
 let story;
-const RINGS = 36, SEG = 256, R0 = 0.36, R1 = 0.985;
-const topoGeo = new THREE.BufferGeometry();
-topoGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(RINGS * SEG * 2 * 3), 3));
-topoGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(RINGS * SEG * 2 * 3), 3));
-const topo = new THREE.LineSegments(topoGeo, new THREE.LineBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true }));
-rec.add(topo);
-// age: one radial slice through the grooves, side-on to the camera, so the U reads as a curve (the age callouts sit on it)
-const PN = 64, PANG = -0.55; // square to the age camera (yaw 0.55): height shows straight up, new→old reads left→right like the card
-const profLine = new THREE.Line(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(PN * 3), 3)),
-  new THREE.LineBasicMaterial({ color: "#eaffef", toneMapped: false, transparent: true, opacity: 0 }));
-const curtainGeo = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(PN * 6), 3));
-curtainGeo.setIndex(Array.from({ length: PN - 1 }, (_, i) => [2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2]).flat());
-const curtain = new THREE.Mesh(curtainGeo, new THREE.MeshBasicMaterial({ color: "#1db954", toneMapped: false, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
-const profile = new THREE.Group();
-profile.add(curtain, profLine);
-scene.add(profile); // not in the spinning world: it must stay side-on
-const HEAT = ["#2f6bff", "#1db954", "#facc15", "#ff4d4d"].map((c) => new THREE.Color(c));
-const ringR = (i) => R0 + ((R1 - R0) * i) / (RINGS - 1);
-function popAt(r) { // 0..1 popularity, inner rings = newest songs, outer = oldest
-  const bins = story.ageBins, u = Math.min(Math.max((r - R0) / (R1 - R0), 0), 1) * (bins.length - 1);
-  const k = Math.min(Math.floor(u), bins.length - 2), f = u - k;
-  const means = bins.map((b) => b.mean), lo = Math.min(...means), hi = Math.max(...means);
-  return (bins[k].mean * (1 - f) + bins[k + 1].mean * f - lo) / (hi - lo);
-}
-const topoY = (r, a, t) => 0.02 + popAt(r) * 0.24 * S.age + Math.sin(a * 7 - t * 1.4 + r * 16) * 0.006 * (1 - S.age * 0.6);
-const tmpC = new THREE.Color();
-function updateTopo(t) {
-  const pos = topoGeo.attributes.position.array, col = topoGeo.attributes.color.array;
-  let v = 0;
-  for (let i = 0; i < RINGS; i++) {
-    const r = ringR(i), p = popAt(r);
-    const pulse = 0.45 + 0.75 * Math.max(0, Math.sin(r * 22 - t * 2.2)) ** 3;
-    const h = p * 3, k = Math.min(Math.floor(h), 2);
-    tmpC.copy(EM).multiplyScalar(0.35 + 0.4 * pulse + 0.35 * p * S.age);
-    const heat = new THREE.Color().lerpColors(HEAT[k], HEAT[k + 1], h - k).multiplyScalar(0.6 + 0.7 * pulse);
-    tmpC.lerp(heat, S.heat);
-    for (let j = 0; j < SEG; j++) {
-      for (const jj of [j, j + 1]) {
-        const a = (jj / SEG) * Math.PI * 2;
-        pos[v * 3] = Math.cos(a) * r; pos[v * 3 + 1] = topoY(r, a, t); pos[v * 3 + 2] = Math.sin(a) * r;
-        col[v * 3] = tmpC.r; col[v * 3 + 1] = tmpC.g; col[v * 3 + 2] = tmpC.b;
-        v++;
-      }
-    }
-  }
-  topoGeo.attributes.position.needsUpdate = true;
-  topoGeo.attributes.color.needsUpdate = true;
-}
 
-// ---------- glowing core sprite
-const glowTex = (() => {
-  const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const g = c.getContext("2d"), grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(0.2, "rgba(120,255,170,0.8)"); grd.addColorStop(1, "rgba(29,185,84,0)");
-  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
-})();
-const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
-glow.position.y = 0.05;
-rec.add(glow);
 // soft shadow under the record, a little towards the viewer
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false,
   map: (() => {
@@ -167,7 +117,7 @@ shadow.rotation.x = -Math.PI / 2;
 shadow.position.set(0, -0.04, 0.09);
 rec.add(shadow);
 
-// ---------- pull-back sphere: everything the model cannot see
+// ---------- pull-back sphere wireframe (Part 3 conclusion, Part 4 opener)
 const SR = 2.6;
 const sphere = new THREE.Group();
 scene.add(sphere);
@@ -183,121 +133,222 @@ scene.add(sphere);
   }
   sphere.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), lineMat(0)));
 }
-// dots on the sphere: the share coloured green is the share of hits (toggle HIT ≥ 60 / ≥ 70)
-const SDOTS = 1800;
-const sdGeo = new THREE.BufferGeometry();
-const sdRank = new Float32Array(SDOTS);
-{
-  let seed = 11;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const p = new Float32Array(SDOTS * 3);
-  for (let i = 0; i < SDOTS; i++) {
-    const y = rnd() * 2 - 1, a = rnd() * Math.PI * 2, s = Math.sqrt(1 - y * y);
-    p.set([Math.cos(a) * s * SR, y * SR, Math.sin(a) * s * SR], i * 3);
-    sdRank[i] = rnd();
-  }
-  sdGeo.setAttribute("position", new THREE.BufferAttribute(p, 3));
-  sdGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(SDOTS * 3), 3));
-}
-const sdots = new THREE.Points(sdGeo, new THREE.PointsMaterial({ size: 0.05, vertexColors: true, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
-sphere.add(sdots);
-const GREY = new THREE.Color("#5b6168");
-function colorSphereDots() {
-  const c = sdGeo.attributes.color.array;
-  for (let i = 0; i < SDOTS; i++) (sdRank[i] < S.share ? EM : GREY).toArray(c, i * 3);
-  sdGeo.attributes.color.needsUpdate = true;
-}
-colorSphereDots();
-// Part 4: the dots fall from the sphere into a column sorted by model score; the glowing plane is the decision threshold.
-// Band sizes come from story.hitTuned (CV precision/recall): above T1 = default XGBoost's picks, above T2 = weighted + tuned picks.
-// shortcut: one score order for both models (only the threshold moves), fine for the story; redo if the two models' rankings are shown.
+
+// ---------- songs as dots (Parts 1–4). Every dot is one real song from src/content/songs.json (npm run songs), and it
+// is the same song on every slide. A slide names a layout (POSES[id].lay); on a chapter change each dot travels from
+// where it is now to its place in the new layout, one after another, so the slides hand the same songs on.
+const GREY = new THREE.Color("#5b6168"), PALE = new THREE.Color("#9aa3ad"), FAINT = new THREE.Color("#22262b"); // SLATE, AMBER, CYAN, WHITE: see Part 1 below
+const prng = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
+const XW = 1.6, popY = (p) => -1.2 + (p / 100) * 2.5; // most layouts: x in ±XW, popularity 0–100 runs up from y = -1.2
+let SONG = null, N = 0, curLay = "record", hitT = 60;
+const dGeo = new THREE.BufferGeometry();
+const dots = new THREE.Points(dGeo, new THREE.PointsMaterial({ size: 0.05, vertexColors: true, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+scene.add(dots);
+const LAY = {}; // name → { pos, anchors: Vector3[], col(hitT) → Float32Array }
+let dFrom, dTo, cFrom, cTo, dOrder, lastMix = -1;
+// Part 4: the column sorts songs by model score; the glowing plane is the decision threshold
 const COLR = 0.75, T1 = 0.62, T2 = 0.42, colY = (s) => (s * 2 - 1) * SR * 0.72;
-const sdSphere = sdGeo.attributes.position.array.slice(), sdCol = new Float32Array(SDOTS * 3);
-let lastCol = 0;
 const plane = new THREE.Group(), planeMat = new THREE.MeshBasicMaterial({ color: EM, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
 const edgeMat = new THREE.LineBasicMaterial({ color: EM, transparent: true, opacity: 0, toneMapped: false });
 plane.add(new THREE.Mesh(new THREE.CircleGeometry(COLR * 1.35, 64).rotateX(-Math.PI / 2), planeMat));
 plane.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 96 }, (_, i) => new THREE.Vector3(Math.cos((i / 96) * Math.PI * 2) * COLR * 1.35, 0, Math.sin((i / 96) * Math.PI * 2) * COLR * 1.35))), edgeMat));
-sphere.add(plane);
-// Part 2: songs as dots. 2.1: six sound-type clouds around the record (dots = share of songs, green = share of hits);
-// 2.2: the same dots regroup into four release-decade columns (height = median popularity, green = share of hits; same dot count per column).
-// Cloud places are a sketch: the notebook keeps no per-song PCA coordinates, so where a cloud sits means nothing.
-const TDOTS = 2400, tdGeo = new THREE.BufferGeometry(), tdA = new Float32Array(TDOTS * 3), tdB = new Float32Array(TDOTS * 3);
-const tdColA = new Float32Array(TDOTS * 3), tdColB = new Float32Array(TDOTS * 3), typeAt = [], decAt = []; // typeAt / decAt: callout anchors
-let lastDec = -1;
-tdGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(TDOTS * 3), 3));
-tdGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(TDOTS * 3), 3));
-const tdots = new THREE.Points(tdGeo, new THREE.PointsMaterial({ size: 0.06, vertexColors: true, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
-scene.add(tdots);
-function setupTypes() {
-  let seed = 23;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), bell = () => rnd() + rnd() + rnd() - 1.5;
-  const fill = (groups, w, place, pos, col) => { // each group gets dots in proportion to w(group); green share = group.hits %
-    const tot = groups.reduce((s, x) => s + w(x), 0);
-    let i = 0;
-    groups.forEach((x, k) => {
-      const n = k === groups.length - 1 ? TDOTS - i : Math.round((w(x) / tot) * TDOTS);
-      for (let j = 0; j < n; j++, i++) { pos.set(place(k), i * 3); (rnd() < x.hits / 100 ? EM : GREY).toArray(col, i * 3); }
-    });
+scene.add(plane);
+// guides: axes and fitted lines drawn with the dots; S["g_" + name] is the opacity (0–1), set per chapter in POSES
+const GUIDES = {}, GDELAY = { mean: 0.6, lin: 1.3, tree: 2.0, cv: 0.6 };
+function guide(name, segs, color, op = 0.55) { // segs: flat list of [x, y, z] pairs, two per segment
+  const m = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs.map((p) => new THREE.Vector3(...p))),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  m.userData.op = op;
+  scene.add(m);
+  GUIDES[name] = m;
+  S["g_" + name] = 0;
+}
+const poly = (pts) => pts.slice(1).flatMap((p, i) => [pts[i], p]); // polyline → segments
+
+function buildLayouts() {
+  const R = prng(5), bell = () => R() + R() + R() - 1.5, P = SONG.pop, n = N;
+  const hit = (i, t = 60) => P[i] >= t;
+  const hitCol = (t) => { const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) (hit(i, t) ? EM : GREY).toArray(c, i * 3); return c; };
+  const make = (name, place, anchors = [], col = hitCol) => {
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) pos.set(place(i), i * 3);
+    LAY[name] = { pos, anchors: anchors.map((a) => new THREE.Vector3(...a)), col };
   };
-  const T = story.soundTypes, D = story.decades;
-  T.forEach((t, k) => {
-    const a = (k / T.length) * Math.PI * 2 + 0.3, r = 0.15 + 0.7 * Math.sqrt(t.share / 100);
-    typeAt.push({ c: new THREE.Vector3(Math.cos(a) * 1.25, 0.2 * (k % 2), Math.sin(a) * 1.25), r });
+  const fixed = (f) => () => { const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) f(i).toArray(c, i * 3); return c; };
+
+  // on the record: where the dots come from and where they go back to
+  make("record", () => { const a = R() * Math.PI * 2, r = 0.2 + Math.sqrt(R()) * 0.75; return [Math.cos(a) * r, 0.04, Math.sin(a) * r]; }, [], fixed(() => GREY));
+  // popularity histogram: one stack per 2 points, 3 × 3 dots a level; drop = the popularity-0 stack moves aside (Part 3)
+  const histX = (p) => -XW + (Math.min(Math.floor(p / 2), 49) + 0.5) * ((2 * XW) / 50), fill = new Array(50).fill(0);
+  const level = P.map((p) => { const b = Math.min(Math.floor(p / 2), 49), k = fill[b]++; return k; });
+  const histAt = (i, drop) => {
+    const k = level[i], gx = (k % 3) - 1, gz = (Math.floor(k / 3) % 3) - 1, lv = Math.floor(k / 9);
+    if (drop && P[i] === 0) return [-XW - 0.45 + gx * 0.05, -1.17 + lv * 0.045, gz * 0.05];
+    return [histX(P[i]) + gx * 0.019, -1.17 + lv * 0.045, gz * 0.05];
+  };
+  const zeroTop = -1.17 + Math.floor((fill[0] - 1) / 9) * 0.045 + 0.08, ps = story.popularity;
+  const histCol = (t) => { const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) (P[i] === 0 ? SLATE : hit(i, t) ? EM : GREY).toArray(c, i * 3); return c; };
+  make("hist", (i) => histAt(i, false), [[-XW, -1.3, 0], [0, -1.3, 0], [XW, -1.3, 0], [histX(ps.mean), -0.35, 0], [histX(0), zeroTop, 0]], histCol);
+  make("zeros", (i) => histAt(i, true), [[-XW, -1.3, 0], [0, -1.3, 0], [XW, -1.3, 0], [-XW - 0.45, zeroTop, 0]], histCol);
+  guide("hist", [[-XW - 0.05, -1.2, 0], [XW + 0.05, -1.2, 0], ...[0, 50, 100].flatMap((p) => [[-XW + (p / 100) * 2 * XW, -1.2, 0], [-XW + (p / 100) * 2 * XW, -1.26, 0]]),
+    [histX(ps.mean), -1.2, 0], [histX(ps.mean), -0.4, 0]], WHITE, 0.5);
+  // playlists: one strip per playlist count (1, 2, 3, 4+), height = popularity; white tick = the notebook's average
+  const pg = SONG.pl.map((x) => Math.min(x, 4) - 1), pn = [0, 1, 2, 3].map((g) => pg.filter((x) => x === g).length), plX = (g) => -1.2 + g * 0.8;
+  make("plx", (i) => { const w = 0.05 + 0.3 * Math.sqrt(pn[pg[i]] / pn[0]); return [plX(pg[i]) + bell() * w, popY(P[i]), bell() * w]; },
+    [...[0, 1, 2, 3].map((g) => [plX(g), -1.32, 0]), ...story.playlists.map((p, g) => [plX(g) + 0.25, popY(p.mean), 0])]);
+  guide("plx", [[-1.65, -1.2, 0], [1.65, -1.2, 0], ...story.playlists.flatMap((p, g) => [[plX(g) - 0.24, popY(p.mean), 0], [plX(g) + 0.24, popY(p.mean), 0]])], WHITE, 0.7);
+  // Part 2: scaled audio features = one round cloud; then six sound types. The notebook keeps no per-song cluster or
+  // PCA coordinates, so the type of a dot is drawn to match each type's share of songs and share of hits (a sketch).
+  make("blob", () => [bell() * 1.15, bell() * 0.95 + 0.1, bell() * 1.15]);
+  const hitsPool = [], restPool = [];
+  for (let i = 0; i < n; i++) (hit(i) ? hitsPool : restPool).push(i);
+  const type = new Array(n), TY = story.soundTypes, tot = TY.reduce((s, t) => s + t.share, 0);
+  let hp = 0, rp = 0;
+  TY.forEach((t, k) => {
+    const m = Math.round((t.share / tot) * n), h = Math.round((m * t.hits) / 100);
+    for (let j = 0; j < m; j++) { const i = j < h ? hitsPool[hp++] : restPool[rp++]; if (i !== undefined) type[i] = k; }
   });
-  fill(T, (t) => t.share, (k) => { const { c, r } = typeAt[k]; return [c.x + bell() * r, c.y + bell() * r * 0.7, c.z + bell() * r]; }, tdA, tdColA);
-  D.forEach((d, k) => decAt.push(new THREE.Vector3((k - 1.5) * 0.65, (d.median / 50) * 2.2, 0)));
-  fill(D, () => 1, (k) => { const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 0.22; return [decAt[k].x + Math.cos(a) * rr, rnd() * decAt[k].y, Math.sin(a) * rr]; }, tdB, tdColB);
-}
-function updateTypes() {
-  tdots.visible = S.types > 0.01;
-  tdots.material.opacity = 0.95 * S.types;
-  if (!tdots.visible || S.dec === lastDec) return;
-  lastDec = S.dec;
-  const p = tdGeo.attributes.position.array, c = tdGeo.attributes.color.array;
-  for (let i = 0; i < TDOTS; i++) {
-    const t = clamp01(S.dec * 1.5 - ((i * 37) % TDOTS) / TDOTS * 0.5), e = t * t * (3 - 2 * t); // dots move one after another
-    for (let j = i * 3; j < i * 3 + 3; j++) { p[j] = tdA[j] + (tdB[j] - tdA[j]) * e; c[j] = tdColA[j] + (tdColB[j] - tdColA[j]) * e; }
-  }
-  tdGeo.attributes.position.needsUpdate = tdGeo.attributes.color.needsUpdate = true;
-}
-function setupColumn() {
-  const share = story.hits.find((h) => h.threshold === 60).share, [p1, r1, p2, r2] = story.hitTuned.map((m) => m.pct / 100);
-  const hits = [], rest = [];
-  for (let i = 0; i < SDOTS; i++) (sdRank[i] < share ? hits : rest).push(i); // same green dots as colorSphereDots
-  const a1 = Math.round(r1 * hits.length), a2 = Math.round(r2 * hits.length); // hits above each threshold = recall
-  const b1 = Math.round((a1 * (1 - p1)) / p1), b2 = Math.round((a2 * (1 - p2)) / p2); // non-hits above it, so green / all above = precision
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const put = (list, n1, n2) => list.forEach((i, k) => {
-    const s = k < n1 ? T1 + rnd() * (1 - T1) : k < n2 ? T2 + rnd() * (T1 - T2) : rnd() * T2, a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * COLR;
-    sdCol.set([Math.cos(a) * r, colY(s), Math.sin(a) * r], i * 3);
-  });
-  put(hits, a1, a2);
-  put(rest, b1, b2);
-  console.assert(Math.abs(a1 / (a1 + b1) - p1) < 0.01 && Math.abs(a2 / (a2 + b2) - p2) < 0.01, "column bands match precision"); // self-check
-}
-function updateColumn() {
-  if (S.col !== lastCol) {
-    lastCol = S.col;
-    const p = sdGeo.attributes.position.array;
-    for (let i = 0; i < SDOTS; i++) {
-      const t = clamp01(S.col * 1.5 - ((i * 37) % SDOTS) / SDOTS * 0.5), e = t * t * (3 - 2 * t); // dots leave the sphere one after another
-      for (let j = i * 3; j < i * 3 + 3; j++) p[j] = sdSphere[j] + (sdCol[j] - sdSphere[j]) * e;
+  for (let i = 0; i < n; i++) if (type[i] === undefined) type[i] = TY.length - 1; // rounding leftovers
+  const cloud = (ring, grow) => TY.map((t, k) => { const a = (k / TY.length) * Math.PI * 2 + 0.3; return { c: [Math.cos(a) * ring, 0.25 * (k % 2), Math.sin(a) * ring], r: (0.15 + 0.7 * Math.sqrt(t.share / 100)) * grow }; });
+  const typesAt = (cl) => (i) => { const { c, r } = cl[type[i]]; return [c[0] + bell() * r, c[1] + bell() * r * 0.7, c[2] + bell() * r]; };
+  const C1 = cloud(1.25, 1), C2 = cloud(0.35, 1.7);
+  make("types", typesAt(C1), C1.map(({ c, r }) => [c[0], c[1] + r * 0.55, c[2]]));
+  make("overlap", typesAt(C2), C2.map(({ c, r }) => [c[0] * 3.2, c[1] + r * 0.6, c[2] * 3.2]));
+  // decades: one strip per release decade, height = real popularity, tick = the notebook's median
+  const dec = SONG.year.map((y) => (y < 1990 ? 0 : y < 2000 ? 1 : y < 2010 ? 2 : 3)), dn = [0, 1, 2, 3].map((k) => dec.filter((x) => x === k).length);
+  const dX = (k) => -1.2 + k * 0.8;
+  make("decades", (i) => { const w = 0.07 + 0.28 * Math.sqrt(dn[dec[i]] / Math.max(...dn)); return [dX(dec[i]) + bell() * w, popY(P[i]), bell() * w]; },
+    [...[0, 1, 2, 3].map((k) => [dX(k), -1.32, 0]), ...story.decades.map((d, k) => [dX(k) + 0.25, popY(d.median), 0])]);
+  guide("dec", [[-1.65, -1.2, 0], [1.65, -1.2, 0], ...story.decades.flatMap((d, k) => [[dX(k) - 0.26, popY(d.median), 0], [dX(k) + 0.26, popY(d.median), 0]])], WHITE, 0.75);
+  // Part 3, 1: five GroupKFold folds of training songs + the locked test set (fold and test come from a hash of song_group)
+  const fX = (f) => -1.75 + f * 0.62;
+  make("folds", (i) => SONG.test[i] ? [1.75 + bell() * 0.1, -1.05 + R() * 2.1, bell() * 0.3] : [fX(SONG.fold[i]) + bell() * 0.09, -1.05 + R() * 2.1, bell() * 0.3],
+    [...[0, 1, 2, 3, 4].map((f) => [fX(f), -1.27, 0]), [1.75, -1.27, 0], [1.75, 1.15, 0]],
+    (t) => { const c = hitCol(t); for (let i = 0; i < n; i++) if (SONG.test[i]) CYAN.toArray(c, i * 3); return c; });
+  guide("lock", poly([[1.5, -1.12, 0], [2.0, -1.12, 0], [2.0, 1.12, 0], [1.5, 1.12, 0], [1.5, -1.12, 0]]), CYAN, 0.6);
+  // Part 3, 2: song age (log scale) × popularity; mean, straight line and a depth-3 tree fitted here on age alone.
+  // shortcut: the line is fitted on log age (so it is straight on screen); the notebook's models use all features.
+  const xa = SONG.age.map((a) => Math.log1p(Math.max(a, 0)) / Math.log1p(64)), sX = (u) => -XW + u * 2 * XW;
+  make("scatter", (i) => [sX(xa[i]), popY(P[i]), bell() * 0.08]);
+  const mean = P.reduce((a, b) => a + b, 0) / n, mx = xa.reduce((a, b) => a + b, 0) / n;
+  const slope = xa.reduce((s, x, i) => s + (x - mx) * (P[i] - mean), 0) / xa.reduce((s, x) => s + (x - mx) ** 2, 0);
+  const lin = (u) => mean + slope * (u - mx);
+  const idx = [...xa.keys()].sort((a, b) => xa[a] - xa[b]);
+  const leaves = [];
+  (function split(lo, hi, depth) { // best split by squared error on the sorted ages, min 60 songs a leaf
+    const m = hi - lo, avg = (a, b) => { let s = 0; for (let j = a; j < b; j++) s += P[idx[j]]; return s / (b - a); };
+    if (depth === 3 || m < 120) return leaves.push([xa[idx[lo]], xa[idx[hi - 1]], avg(lo, hi)]);
+    let best = null, sl = 0, sl2 = 0, tot1 = 0, tot2 = 0;
+    for (let j = lo; j < hi; j++) { tot1 += P[idx[j]]; tot2 += P[idx[j]] ** 2; }
+    for (let j = lo; j < hi - 1; j++) {
+      sl += P[idx[j]]; sl2 += P[idx[j]] ** 2;
+      const a = j - lo + 1, b = m - a;
+      if (a < 60 || b < 60 || xa[idx[j]] === xa[idx[j + 1]]) continue;
+      const sse = sl2 - sl * sl / a + (tot2 - sl2) - (tot1 - sl) ** 2 / b;
+      if (!best || sse < best[1]) best = [j + 1, sse];
     }
-    sdGeo.attributes.position.needsUpdate = true;
+    if (!best) return leaves.push([xa[idx[lo]], xa[idx[hi - 1]], avg(lo, hi)]);
+    split(lo, best[0], depth + 1); split(best[0], hi, depth + 1);
+  })(0, n, 0);
+  const steps = leaves.flatMap(([a, b, v], k) => { const x0 = k === 0 ? 0 : (a + leaves[k - 1][1]) / 2, x1 = k === leaves.length - 1 ? 1 : (b + leaves[k + 1][0]) / 2; return [[sX(x0), popY(v), 0], [sX(x1), popY(v), 0]]; });
+  const leafAt = (u) => leaves.find(([, b]) => b >= u) || leaves[leaves.length - 1];
+  LAY.scatter.anchors = [[sX(0.12), popY(mean), 0], [sX(0.55), popY(lin(0.55)), 0], [sX(0.85), popY(leafAt(0.85)[2]), 0], [-XW, -1.3, 0], [XW, -1.3, 0]].map((a) => new THREE.Vector3(...a));
+  guide("axes", [[-XW - 0.05, -1.2, 0], [XW + 0.05, -1.2, 0]], WHITE, 0.4);
+  guide("mean", [[-XW, popY(mean), 0], [XW, popY(mean), 0]], WHITE, 0.8);
+  guide("lin", [[-XW, popY(lin(0)), 0], [XW, popY(lin(1)), 0]], CYAN, 0.95);
+  guide("tree", poly(steps), AMBER, 1);
+  // Part 3, 3: the random forest's validation curve (notebook values); the dots draw the two lines
+  const V = story.valCurve, vX = (d) => -XW + ((d - V[0].depth) / (V[V.length - 1].depth - V[0].depth)) * 2 * XW, vY = (r) => -1.2 + (r / 0.7) * 2.5;
+  const along = (key, u) => { const f = u * (V.length - 1), k = Math.min(Math.floor(f), V.length - 2), t = f - k; return [vX(V[k].depth + (V[k + 1].depth - V[k].depth) * t), vY(V[k][key] + (V[k + 1][key] - V[k][key]) * t)]; };
+  make("curve", (i) => { const [x, y] = along(i % 2 ? "train" : "cv", R()); return [x + bell() * 0.02, y + bell() * 0.02, bell() * 0.05]; },
+    [[vX(V[V.length - 1].depth), vY(V[V.length - 1].train), 0], [vX(V[3].depth), vY(V[3].cv), 0], [vX(V[0].depth), -1.3, 0], [vX(V[2].depth), -1.3, 0], [vX(V[V.length - 1].depth), -1.3, 0]],
+    fixed((i) => (i % 2 ? PALE : WHITE)));
+  guide("tr", poly(V.map((v) => [vX(v.depth), vY(v.train), 0])), PALE, 0.7);
+  guide("cv", poly(V.map((v) => [vX(v.depth), vY(v.cv), 0])), WHITE, 0.9);
+  // Part 3, 4: one bar of dots per feature set, height = CV R² (XGBoost); the last bar adds Rachel's sound types
+  const bars = [...story.layers, story.clusters], bX = (k) => -1.6 + k * 0.66, bH = (r2) => (r2 / 0.3) * 2.4;
+  make("ladder", (i) => { const k = i % bars.length, a = R() * Math.PI * 2, r = Math.sqrt(R()) * 0.2; return [bX(k) + Math.cos(a) * r, -1.2 + R() * bH(bars[k].r2), Math.sin(a) * r]; },
+    bars.map((b, k) => [bX(k), -1.2 + bH(b.r2) + 0.12, 0]),
+    fixed((i) => { const k = i % bars.length; return k === bars.length - 1 ? GREY : new THREE.Color().lerpColors(PALE, WHITE, k / (bars.length - 2)); }));
+  // Part 3, 6 + Part 4, 1: all songs on a sphere; first the 29.4% the best model explains (a lit cap), then the hits
+  const shell = [], ys = [];
+  for (let i = 0; i < n; i++) { const y = R() * 2 - 1, a = R() * Math.PI * 2, s = Math.sqrt(1 - y * y); shell.push([Math.cos(a) * s * SR, y * SR, Math.sin(a) * s * SR]); ys.push(y); }
+  const cap = [...ys].sort((a, b) => b - a)[Math.round(story.testR2 * n)];
+  make("shell", (i) => shell[i], [[0, SR * 0.97, 0], [-SR * 0.62, -SR * 0.35, SR * 0.5]], fixed((i) => (ys[i] > cap ? WHITE : GREY)));
+  make("hitShell", (i) => shell[i], [[-SR * 0.62, SR * 0.55, SR * 0.5]]);
+  // Part 4: one score order for every model view: hits and non-hits in a fixed random order; the first a1 / a2 hits and
+  // b1 / b2 non-hits sit above the default / tuned threshold, so recall = a / hits and precision = a / (a + b) (CV values).
+  // shortcut: one ranking for both models (only the threshold moves), fine for the story; redo if the two rankings are shown.
+  const [p1, r1, p2, r2] = story.hitTuned.map((m) => m.pct / 100);
+  const a1 = Math.round(r1 * hitsPool.length), a2 = Math.round(r2 * hitsPool.length);
+  const b1 = Math.round((a1 * (1 - p1)) / p1), b2 = Math.round((a2 * (1 - p2)) / p2);
+  console.assert(Math.abs(a1 / (a1 + b1) - p1) < 0.01 && Math.abs(a2 / (a2 + b2) - p2) < 0.01, "column bands match precision"); // self-check
+  const rankH = new Map(hitsPool.map((i, k) => [i, k])), rankR = new Map(restPool.map((i, k) => [i, k]));
+  const colPos = new Float32Array(n * 3);
+  for (const [list, rank, n1, n2] of [[hitsPool, rankH, a1, a2], [restPool, rankR, b1, b2]]) for (const i of list) {
+    const k = rank.get(i), s = k < n1 ? T1 + R() * (1 - T1) : k < n2 ? T2 + R() * (T1 - T2) : R() * T2, a = R() * Math.PI * 2, r = Math.sqrt(R()) * COLR;
+    colPos.set([Math.cos(a) * r, colY(s), Math.sin(a) * r], i * 3);
   }
+  make("column", (i) => colPos.subarray(i * 3, i * 3 + 3));
+  // confusion matrix: four blocks of dots that meet at the cross; columns = actual hit / not, rows = flagged / not
+  const matrix = (name, keep, prec, rec) => {
+    const hs = hitsPool.filter(keep), rs = restPool.filter(keep), tp = Math.round(rec * hs.length), fp = Math.round((tp * (1 - prec)) / prec);
+    const blocks = [hs.slice(0, tp), rs.slice(0, fp), hs.slice(tp), rs.slice(fp)]; // TP, FP, FN, TN (lists are in score order)
+    const step = keep === all ? 0.028 : 0.06, pos = new Map(); // both matrices about the same size on screen
+    blocks.forEach((b, q) => {
+      const sx = q % 2 ? 1 : -1, sy = q < 2 ? 1 : -1, w = Math.ceil(Math.sqrt(b.length));
+      b.forEach((i, j) => pos.set(i, [sx * (0.1 + (j % w) * step), 0.15 + sy * (0.1 + Math.floor(j / w) * step), 0]));
+    });
+    make(name, (i) => pos.get(i) || [(R() - 0.5) * 6, (R() - 0.5) * 4, -4],
+      [[-0.7, 1.45, 0], [0.75, 1.45, 0], [-0.7, -1.35, 0], [0.75, -1.35, 0]], // quadrant titles, clear of the blocks and the cross
+      fixed((i) => (!pos.has(i) ? FAINT : hit(i) ? EM : rankR.get(i) < fp && keep(i) ? PALE : GREY)));
+    return blocks;
+  };
+  const all = () => true;
+  matrix("matrix", all, p1, r1);
+  const ht = story.hitTest;
+  matrix("matrixTest", (i) => SONG.test[i] === 1, ht.precision / 100, ht.recall / 100);
+  // back on the record: songs the tuned model would flag light up (green = hit, white = flagged but not a hit)
+  make("screen", (i) => LAY.record.pos.subarray(i * 3, i * 3 + 3), [],
+    fixed((i) => (hit(i) ? (rankH.get(i) < a2 ? EM : GREY) : rankR.get(i) < b2 ? PALE : GREY)));
+  guide("matrix", [[-1.5, 0.15, 0], [1.5, 0.15, 0], [0, -1.35, 0], [0, 1.65, 0]], WHITE, 0.35);
+}
+function moveDots(name, fromRecord) { // start a move from where the dots are now (or from the record) to layout `name`
+  const pos = dGeo.attributes.position.array, col = dGeo.attributes.color.array;
+  dFrom.set(fromRecord ? LAY.record.pos : pos);
+  cFrom.set(fromRecord ? LAY.record.col(hitT) : col);
+  dTo.set(LAY[name].pos);
+  cTo.set(LAY[name].col(hitT));
+  curLay = name;
+  S.mix = 0; lastMix = -1;
+}
+function recolorDots() { cFrom.set(dGeo.attributes.color.array); cTo.set(LAY[curLay].col(hitT)); S.mix = Math.min(S.mix, 0.999); lastMix = -1; gsap.to(S, { mix: 1, duration: 0.8 * T }); }
+function updateDots() {
+  dots.visible = S.dots > 0.01;
+  dots.material.opacity = 0.95 * S.dots;
+  dots.material.size = S.dsize;
+  for (const k in GUIDES) { const g = GUIDES[k], o = S["g_" + k] * S.dots; g.visible = o > 0.01; g.material.opacity = g.userData.op * o; }
   plane.visible = S.plane > 0.01;
   plane.position.y = colY(S.cutY);
-  const on = S.plane * S.col * S.col * S.sphere; // the plane lands after the dots and fades with the sphere
-  planeMat.opacity = 0.07 * on;
-  edgeMat.opacity = 0.9 * on;
-  sdots.material.size = 0.05 + 0.035 * S.col; // fewer dots on screen in the column: make each one readable
+  planeMat.opacity = 0.07 * S.plane;
+  edgeMat.opacity = 0.9 * S.plane;
+  if (!dots.visible || S.mix === lastMix) return;
+  lastMix = S.mix;
+  const p = dGeo.attributes.position.array, c = dGeo.attributes.color.array;
+  for (let i = 0; i < N; i++) {
+    const t = clamp01(S.mix * 1.5 - dOrder[i] * 0.5), e = t * t * (3 - 2 * t); // dots leave one after another
+    for (let j = i * 3; j < i * 3 + 3; j++) { p[j] = dFrom[j] + (dTo[j] - dFrom[j]) * e; c[j] = cFrom[j] + (cTo[j] - cFrom[j]) * e; }
+  }
+  dGeo.attributes.position.needsUpdate = dGeo.attributes.color.needsUpdate = true;
 }
-
-// ---------- assembly: axis through the exploded stack
-const axis = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -0.8, 0), new THREE.Vector3(0, 1.4, 0)]), lineMat(0));
-world.add(axis);
+function setupDots(songs) {
+  SONG = songs; N = songs.n;
+  for (const k of ["position", "color"]) dGeo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+  [dFrom, dTo, cFrom, cTo] = [0, 0, 0, 0].map(() => new Float32Array(N * 3));
+  const R = prng(31);
+  dOrder = Float32Array.from({ length: N }, () => R());
+  buildLayouts();
+}
 
 // ---------- beat 1.1 cutaway: a 110° wedge cut out of the right half; inside it 6 glowing grooves carry the data ticks
 const H0 = (55 * Math.PI) / 180; // half of the 110° cut
@@ -578,22 +629,6 @@ function setupCut(steps) { // genre names, one real song's 0/1 flags, the anomal
 const DARK = new THREE.Color("#1c2024"), DIM = new THREE.Color("#3a4046"), WHITE = new THREE.Color("#ffffff");
 const dummy = new THREE.Object3D(), tc = new THREE.Color();
 const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
-function updateProfile(t) {
-  const on = clamp01((S.age - 0.5) * 2); // age chapter only (age is 0.2-0.35 in later chapters)
-  profile.visible = on > 0.01;
-  if (!profile.visible) return;
-  profile.position.y = rec.position.y;
-  const lp = profLine.geometry.attributes.position.array, cp = curtainGeo.attributes.position.array, c = Math.cos(PANG), s = Math.sin(PANG);
-  for (let i = 0; i < PN; i++) {
-    const r = R0 + ((R1 - R0) * i) / (PN - 1), y = topoY(r, PANG, t) + 0.003;
-    lp.set([c * r, y, s * r], i * 3);
-    cp.set([c * r, 0.02, s * r, c * r, y, s * r], i * 6); // from the groove floor up to the curve
-  }
-  profLine.geometry.attributes.position.needsUpdate = true;
-  curtainGeo.attributes.position.needsUpdate = true;
-  profLine.material.opacity = on;
-  curtain.material.opacity = 0.35 * on;
-}
 function updateCut(t) {
   const on = S.cut, h = H0 * on * (1 - S.seal); // seal closes the cut: one whole record again
   setCutPlanes(h);
@@ -755,7 +790,7 @@ function updateCut(t) {
   if (shield) { shield.material.opacity = bv; shield.position.y = 0.22 + 0.12 * S.bal; }
 }
 
-let ledMat = null, ghost = null;
+let ledMat = null;
 function setupDisc(gltf) {
   const parts = ["base", "grooves", "core", "core_ring", "led"].map((n) => gltf.scene.getObjectByName(n));
   parts.forEach((p) => { p.position.set(0, 0, 0); rec.add(p); p.material.envMapIntensity = 0.35; p.material.clippingPlanes = CUT_OUT; p.material.clipIntersection = true; holeCut(p.material); });
@@ -763,25 +798,12 @@ function setupDisc(gltf) {
   if (top) top.anisotropy = renderer.capabilities.getMaxAnisotropy(); // keeps the fine grooves crisp at a grazing angle
   const led = parts[4];
   ledMat = led.material; // brightness set per frame: 0.26 in chapters, 0.38 on the darker cover
-  story.layers.slice(0, -1).forEach((l, k) => { // the lower layers sit below the record (top layer); their LED glows with their R²
-    const g = new THREE.Group();
-    parts.forEach((p) => g.add(p.clone()));
-    const gl = g.children[4];
-    gl.material = led.material.clone();
-    gl.material.emissiveIntensity = 1.2 * (l.r2 / r2max()) ** 2; // squared so the climb reads through the bloom
-    world.add(g);
-    stack.push(g);
-  });
-  ghost = new THREE.Group(); // Part 2's sound types on top of the best set: same R², so a faint copy of the record
-  parts.forEach((p) => { const m = p.clone(); m.material = p.material.clone(); Object.assign(m.material, { transparent: true, opacity: 0.12, depthWrite: false, emissiveIntensity: 0.15 }); ghost.add(m); }); // dim LED: no glow, it adds nothing
-  world.add(ghost);
 }
 
 // ---------- frame loop
 const timer = new THREE.Timer();
 let playing = T === 1, clock = 0; // reduced motion: the record and its loops start paused (Space plays them)
 const look = new THREE.Vector3();
-const r2max = () => story.layers[story.layers.length - 1].r2;
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
@@ -806,40 +828,18 @@ function tick() {
   if (playing) clock += dt;
   world.rotation.y = clock * 0.12;
   sphere.rotation.y = -clock * 0.04;
-  updateTopo(clock);
-  updateProfile(clock);
 
-  // record (= top layer) and the layers under it
-  const lift = GAP * S.stack;
-  rec.position.y = 2 * lift;
-  stack.forEach((g, k) => {
-    g.visible = S.stack > 0.01;
-    g.position.y = (k - stack.length + 2) * lift; // the top layer stays at 2 * lift, where the record is
-  });
-  if (ghost) { ghost.visible = S.stack > 0.01; ghost.position.y = 3 * lift; }
-  topo.material.opacity = S.topo;
-  topo.visible = S.topo > 0.01;
   updateCut(clock);
   shadow.material.opacity = 0.8 * S.hero;
   funnel.intensity = 9 * S.hero;
-  if (ledMat) { // soft LED; dimmer in chapter 1 so the rim does not outshine the data; brightest as the top (best) layer of the stack
-    const led0 = (0.26 + 0.12 * S.hero) * (1 - 0.6 * S.cut);
-    ledMat.emissiveIntensity = led0 + (1.2 - led0) * clamp01(S.stack);
-  }
+  if (ledMat) ledMat.emissiveIntensity = (0.26 + 0.12 * S.hero) * (1 - 0.6 * S.cut); // soft LED; dimmer in chapter 1 so the rim does not outshine the data
   keyLight.intensity = 1.4 * (1 - 0.9 * S.hero);
   scene.environmentIntensity = 0.55 * (1 - 0.7 * S.hero);
-  axis.material.opacity = 0.5 * S.stack;
-  axis.visible = S.stack > 0.01;
-  const gone = Math.max(S.col * Math.min(1, S.sphere * 3), Math.min(1, S.types * 3)); // the record steps aside for the Part 2 dots and the Part 4 column; it returns only once leaving dots have mostly faded
-  rec.scale.setScalar((1 - 0.55 * S.pull) * (1 - 0.99 * gone));
-  rec.visible = gone < 0.98;
-  updateTypes();
-  glow.material.opacity = S.core;
-  glow.scale.setScalar(0.4 + 1.6 * S.core);
+  rec.scale.setScalar((1 - 0.55 * S.pull) * (0.01 + 0.99 * S.rec)); // the record makes room for the dots and comes back for the end
+  rec.visible = S.rec > 0.02;
+  updateDots();
   sphere.visible = S.sphere > 0.01;
-  sphere.children[0].material.opacity = 0.22 * S.sphere * (1 - S.col); // the wireframe gives way to the column
-  updateColumn();
-  sdots.material.opacity = 0.9 * S.sphere;
+  sphere.children[0].material.opacity = 0.22 * S.sphere;
   sphere.scale.setScalar(0.7 + 0.3 * S.sphere);
 
   bloom.strength = S.bloom;
@@ -866,28 +866,11 @@ function tick() {
 let callouts = [];
 const v3 = new THREE.Vector3();
 function anchor(at) {
-  const ang = PANG, s = 1 - 0.55 * S.pull, y0 = 2 * GAP * S.stack;
-  const ringPt = (k) => { // age bin k → its groove ring
-    const r = R0 + ((R1 - R0) * k) / (story.ageBins.length - 1);
-    return v3.set(Math.cos(ang) * r, y0 + topoY(r, ang, clock), Math.sin(ang) * r);
-  };
-  const td = at.match(/^([tb])(\d)$/); // Part 2: sound-type cloud k (top) / decade column k (base)
-  if (td) return td[1] === "t" ? v3.copy(typeAt[+td[2]].c).setY(typeAt[+td[2]].c.y + typeAt[+td[2]].r * 0.5) : v3.copy(decAt[+td[2]]).setY(-0.05);
-  const lay = at.match(/^layer(\d)$/);
-  if (lay) return v3.set(1.0, (+lay[1] - story.layers.length + 3) * GAP * S.stack, 0);
-  switch (at) {
-    case "cloud": return v3.set(0.9, 0.15, -2.1);
-    case "rim": return v3.set(-0.5 * s, y0 + 0.02, 0.86 * s);
-    case "core": return v3.set(0, y0 + 0.05, 0);
-    case "inner": return ringPt(0);
-    case "mid": return ringPt(4);
-    case "outer": return ringPt(story.ageBins.length - 1);
-    case "axis": return v3.set(0, 1.35, 0);
-    case "flag": case "plane": case "miss": { // right edge of the column as seen from the camera
-      const r = COLR, y = colY(at === "flag" ? S.cutY + 0.16 : at === "plane" ? S.cutY : S.cutY * 0.45);
-      return v3.set(Math.cos(S.yaw) * r, y, -Math.sin(S.yaw) * r);
-    }
-    case "sphere": return v3.set(-0.62, 0.6, 0.5).normalize().multiplyScalar(SR * (0.7 + 0.3 * S.sphere));
+  const a = at.match(/^a(\d+)$/); // anchor k of the current dot layout
+  if (a) { const p = LAY[curLay]?.anchors[+a[1]]; return p ? v3.copy(p) : v3.set(0, 0, 0); }
+  if (at === "flag" || at === "plane" || at === "miss") { // right edge of the Part 4 column as seen from the camera
+    const y = colY(at === "flag" ? S.cutY + 0.16 : at === "plane" ? S.cutY : S.cutY * 0.45);
+    return v3.set(Math.cos(S.yaw) * COLR, y, -Math.sin(S.yaw) * COLR);
   }
   return v3.set(0, 0, 0);
 }
@@ -925,7 +908,6 @@ function placeCallouts() {
 }
 function setCallouts(ch) {
   const list = ch.callouts.map((c) => ({ ...c }));
-  if (ch.id === "assembly") [...story.layers, { ...story.clusters, note: " · no change" }].forEach((l, k) => list.push({ at: "layer" + k, side: 1, dy: 0, text: `${l.label} · ${(l.r2 * 100).toFixed(1)}% R²${l.note || ""}` }));
   const box = $("#callouts");
   box.innerHTML = "";
   callouts = list.map((c) => {
@@ -963,9 +945,9 @@ const heroHtml = (ch) => `<h1 class="hero-title">${ch.title.split(" ").map((w) =
 // beat 1.1 left column: green pill + big step title, then the 5 steps as a dot timeline
 const pad2 = (n) => String(n).padStart(2, "0");
 const shownSteps = (b) => b.steps.flatMap((st, i) => (st.skip ? [] : [i])); // step indices of beat b that the talk shows
-const beatPos = (ch, b, k) => { const F = flat(ch); return `${F.findIndex((f) => f.b === b && f.i === k) + 1} / ${F.length}`; }; // e.g. 9 / 11 over all beats
-const beatHtml = (ch, b, k) => `<div class="phead" data-in data-beat="${esc(b.id)}"><p class="pill">${esc(b.id)} / Step ${pad2(shownSteps(b).indexOf(k) + 1)}</p>
-  <p class="beatnav" aria-label="Beats">${ch.beats.map((x) => `<span class="${x === b ? "on" : ""}">${esc(x.id.replace(/^0/, ""))}</span>`).join("")}<em>${beatPos(ch, b, k)}</em></p></div><h1 class="btitle" data-in>${esc(b.steps[k].title)}</h1>
+const beatPos = (ch, b, k) => { const F = flat(ch); return `${F.findIndex((f) => f.b === b && f.i === k) + 1} / ${F.length + 2}`; }; // Part 1 slide n: + 2 = p1pop and p1look in the same tab // e.g. 9 / 11 over all beats
+const beatHtml = (ch, b, k) => `<p class="part" data-in>${esc(ch.part)} · <span>${beatPos(ch, b, k)}</span></p><div class="phead" data-in data-beat="${esc(b.id)}"><p class="pill">${esc(b.id)} / Step ${pad2(shownSteps(b).indexOf(k) + 1)}</p>
+  <p class="beatnav" aria-label="Beats">${ch.beats.map((x) => `<span class="${x === b ? "on" : ""}">${esc(x.id.replace(/^0/, ""))}</span>`).join("")}</p></div><h1 class="btitle" data-in>${esc(b.steps[k].title)}</h1>
   <ol class="beat" data-in>${shownSteps(b).map((i, j) => `<li><button data-b="${i}" aria-current="${i === k}"><i></i>
     <span><b>${pad2(j + 1)} · ${esc(b.steps[i].head)}</b><small>${esc(b.steps[i].text)}</small></span></button></li>`).join("")}</ol>`;
 const flat = (ch) => (ch.beats || []).flatMap((b) => b.steps.map((st, i) => ({ b, i }))).map((f, n) => ({ ...f, n })).filter((f) => !f.b.steps[f.i].skip); // shown steps of all beats as one run; n = BEAT index
@@ -978,7 +960,8 @@ function cardHtml(ch) {
   const bars = (items, max, cls = "") => `<div class="chart ${cls}" data-in>${items.map((b) =>
     `<div class="b${b.c ? " " + b.c : ""}" style="height:${(b.v / max) * 100}%"><span>${esc(b.top)}</span><i>${esc(b.bot)}</i></div>`).join("")}</div>`;
   let viz;
-  if (c.kind === "age") viz = bars(story.ageBins.map((b) => ({ v: b.mean, top: b.mean, bot: b.label })), 50, "age");
+  if (c.kind === "kv") viz = `<ul class="kv" data-in>${c.rows.map((r) => `<li><span>${esc(r.k)}</span><b>${esc(r.v)}</b></li>`).join("")}</ul>`;
+  else if (c.kind === "playlists") viz = bars(story.playlists.map((p) => ({ v: p.mean, top: p.mean.toFixed(1), bot: p.label })), 100, "age");
   else if (c.kind === "models") viz = bars(story.models.map((m) => ({ v: m.r2 * 100, top: `${(m.r2 * 100).toFixed(1)}%`, bot: m.label })), 30);
   else if (c.kind === "auc") viz = bars(story.hitModels.map((m) => ({ v: m.auc * 100, top: m.auc.toFixed(4), bot: m.label })), 100);
   else if (c.kind === "tuned") viz = bars(story.hitTuned.map((m) => ({ v: m.pct, top: `${m.pct.toFixed(1)}%`, bot: m.label, c: m.dim ? "dim" : "" })), 100);
@@ -1043,15 +1026,15 @@ async function main() {
   const files = Object.fromEntries(await Promise.all(names.map(async (f) => [f, (await (await fetch(f, { cache: "no-cache" })).text()).replace(/\n$/, "").split("\n")])));
   const beatSteps = story.chapters.flatMap((c) => (c.beats || []).flatMap((b) => b.steps));
   if (beatSteps.length) setupCut(beatSteps);
-  setupColumn();
-  setupTypes();
+  setupDots(await (await fetch("src/content/songs.json", { cache: "no-cache" })).json());
   setupDisc(await new GLTFLoader().loadAsync("public/disc.glb?v=4") /* bump v after npm run disc, or browsers keep the cached record */);
 
   $(".cols").innerHTML = Array.from({ length: 12 }, (_, i) => `<span data-n="${String(i + 1).padStart(2, "0")}"></span>`).join("");
   const tabs = $("#tabs"), drawer = $("#drawer");
   const tabAt = story.chapters.flatMap((c, i) => (c.tab ? [i] : [])); // chapter index of each tab; a chapter without a tab belongs to the tab before it (cover: none)
   tabs.innerHTML = tabAt.map((i, n) => `<button data-i="${i}"><i>${pad2(n + 1)}</i> ${esc(story.chapters[i].tab.toUpperCase())}</button>`).join("");
-  let cur = -1, step = 0, beat = 0, hitT = story.hits[0].threshold;
+  let cur = -1, step = 0, beat = 0;
+  hitT = story.hits[0].threshold;
   function setBeat(k) { // beats 1.1 / 1.2: left column, right card and the 3D state follow step k (flat index over both beats)
     const F = flat(story.chapters[cur]);
     if (k < 0 || k >= F.length || k === beat) return;
@@ -1063,7 +1046,7 @@ async function main() {
       $("#left").querySelectorAll("[data-b]").forEach((x) => x.setAttribute("aria-current", +x.dataset.b === i));
       const pill = $("#left .pill"), title = $("#left .btitle");
       if (pill) pill.textContent = `${b.id} / Step ${pad2(shownSteps(b).indexOf(i) + 1)}`;
-      const pos = $("#left .beatnav em");
+      const pos = $("#left .part span");
       if (pos) pos.textContent = beatPos(story.chapters[cur], b, i);
       if (title) { title.textContent = b.steps[i].title; gsap.fromTo(title, { opacity: 0, y: 16, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8 * T, ease: "expo.out" }); }
     }
@@ -1099,13 +1082,14 @@ async function main() {
     if (i === cur) return setStep(k);
     const first = cur < 0;
     cur = i; step = k; beat = b;
-    const ch = story.chapters[i], P = POSES[ch.id];
+    const ch = story.chapters[i];
     if (!ch.beats) gsap.to(S, { glow: 0, anom: 0, hole: 0, dial: 0, ridge: 0, group: 0, split: 0, bal: 0, duration: 0.5 * T, ease: "power2.out" }); // beat overlays go first; the record itself morphs with S.cut
-    gsap.to(S, { share: ch.drawer?.toggle ? story.hits.find((h) => h.threshold === hitT).share : ch.part?.startsWith("Part 4") ? story.hits.find((h) => h.threshold === 60).share : 0, // Part 4 models use hit ≥ 60
-      duration: 0.8 * T, onUpdate: colorSphereDots });
-    // leaving the Part 4 column or the Part 2 decade columns for a scene without them: the dots fade where they stand
-    // instead of flying back to the sphere / the clouds (which flashed the Part 3 sphere into the Thank-you transition)
-    gsap.to(S, { col: P.sphere ? 0 : S.col, plane: 0, types: 0, dec: P.types ? 0 : S.dec, ...P, ...(ch.beats ? BEAT[flat(ch)[beat].n] : {}), dragYaw: 0, dragPitch: 0, duration: 2.0 * T, ease: "power3.inOut", overwrite: "auto" }); // a beat step owns the camera too
+    const { lay, plane = 0, ...rest } = POSES[ch.id], P = Object.fromEntries(Object.entries(rest).filter(([k]) => !k.startsWith("g_")));
+    if (lay) { moveDots(lay, S.dots < 0.05); gsap.to(S, { mix: 1, duration: 2.0 * T, ease: "power2.inOut", overwrite: "auto" }); } // from a record scene the songs pour out of the record
+    gsap.to(S, { ...P, ...(ch.beats ? BEAT[flat(ch)[beat].n] : {}), dots: lay && !P.hero ? 1 : S.dots, dragYaw: 0, dragPitch: 0, duration: 2.0 * T, ease: "power3.inOut", overwrite: "auto" }); // a beat step owns the camera too
+    if (!lay || P.hero) gsap.to(S, { dots: 0, delay: lay ? 1.0 * T : 0, duration: (lay ? 1.0 : 0.8) * T, overwrite: "auto" }); // the end: the songs settle on the record, then fade
+    gsap.to(S, { plane, delay: plane ? 1.4 * T : 0, duration: 0.8 * T, overwrite: "auto" }); // the threshold lands after the dots
+    for (const g in GUIDES) { const v = rest["g_" + g] || 0; gsap.to(S, { ["g_" + g]: v, delay: v ? (GDELAY[g] ?? 0.9) * T : 0, duration: 0.8 * T, overwrite: "auto" }); }
     document.body.classList.toggle("hero", !!ch.sub);
     if (ch.sub) swapIn($("#left"), heroHtml(ch), () => {
       gsap.from("#left .w", { opacity: 0, yPercent: 70, filter: "blur(16px)", duration: 1.3 * T, stagger: 0.08, ease: "expo.out", delay: 0.15 * T });
@@ -1143,7 +1127,6 @@ async function main() {
     else if (k === "c") toggleDrawer();
     else if (k === "Escape") toggleDrawer(false);
     else if (k === " ") { playing = !playing; $("#playlabel").textContent = playing ? "Pause" : "Play"; }
-    else if (k === "h") { const on = S.heat < 0.5; gsap.to(S, { heat: on ? 1 : 0, duration: 0.8 * T }); $('[data-key="h"]').classList.toggle("on", on); }
     else if (k === "g") { const on = document.body.classList.toggle("grid-on"); $('[data-key="g"]').classList.toggle("on", on); }
     else if (k === "v") toggleHands();
     else return false;
@@ -1173,7 +1156,7 @@ async function main() {
     if (b.dataset.hit) {
       hitT = +b.dataset.hit;
       drawer.querySelectorAll("[data-hit]").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.hit === hitT));
-      gsap.to(S, { share: story.hits.find((h) => h.threshold === hitT).share, duration: 0.8 * T, onUpdate: colorSphereDots });
+      recolorDots();
     }
   };
   $('[data-key="g"]').classList.toggle("on", document.body.classList.contains("grid-on"));
@@ -1186,9 +1169,8 @@ async function main() {
   const gestures = {
     orbit: (dx, dy) => { S.dragYaw -= dx * 5; S.dragPitch += dy * 3.5; },
     spread: (ratio, first) => {
-      if (first) { gsap.killTweensOf(S, "stack,dist"); base = { stack: S.stack, dist: S.dist }; }
-      if (story.chapters[cur].id === "assembly") S.stack = clamp(base.stack * ratio, 0, 1.8); // pull the layers apart
-      else S.dist = clamp(base.dist / ratio, 2.2, 14); // zoom
+      if (first) { gsap.killTweensOf(S, "dist"); base = { dist: S.dist }; }
+      S.dist = clamp(base.dist / ratio, 2.2, 14); // zoom
     },
     swipe: (dir) => move(dir),
     fist: () => key(" "),

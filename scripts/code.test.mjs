@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { loadNotebook, src, filterLines, allSteps } from "./extract-code.mjs";
+import { loadNotebook, src, filterLines, allSteps, csvRows } from "./extract-code.mjs";
 
 const root = new URL("../", import.meta.url);
 const nb = loadNotebook();
@@ -39,19 +39,6 @@ const cellText = (c) => src(c) + "\n" + (c.outputs || []).map((o) => [].concat(o
 const known = nb.cells.flatMap((c) => nums(cellText(c)));
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 // Dataset facts the notebook never prints (cover page): counted here straight from the raw CSV.
-function csvRows(text) { // quoted CSV → rows of fields
-  const rows = [[""]];
-  let q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i], row = rows[rows.length - 1];
-    if (q) { if (c === '"' && text[i + 1] === '"') { row[row.length - 1] += c; i++; } else if (c === '"') q = false; else row[row.length - 1] += c; }
-    else if (c === '"') q = true;
-    else if (c === ",") row.push("");
-    else if (c === "\n") rows.push([""]);
-    else if (c !== "\r") row[row.length - 1] += c;
-  }
-  return rows.filter((r) => r.length > 1);
-}
 const [head, ...rows] = csvRows(readFileSync(new URL("source/spotify_songs.csv", root), "utf8"));
 const distinct = (col) => new Set(rows.map((r) => r[head.indexOf(col)])).size;
 const facts = [distinct("playlist_id"), distinct("playlist_genre")];
@@ -65,12 +52,15 @@ test("every number shown on the page comes from the notebook", () => {
   const shown = [];
   for (const ch of story.chapters) {
     const d = ch.drawer || { steps: [] }; // the cover has no drawer and no card
-    shown.push([ch.id, [ch.title, ch.sub, ch.stat, ch.statLabel, ch.statTag, ch.text, ch.card?.value, ch.card?.label, ch.card?.foot,
+    shown.push([ch.id, [ch.title, ch.sub, ch.stat, ch.statLabel, ch.statTag, ch.text, ch.card?.value, ch.card?.label, ch.card?.foot, ...(ch.card?.rows || []).flatMap((r) => [r.k, r.v]),
       ...(ch.members || []).flatMap((m) => [m.name, m.part]), ...ch.callouts.map((c) => c.text), d.title, d.foot]]);
     for (const b of (ch.beats || []).flatMap((x) => x.steps)) shown.push([`${ch.id} / ${b.head}`, [b.title, b.head, b.text, b.tag, b.mark, b.card.kicker, b.card.value, b.card.note, b.card.badge, ...(b.card.pills || []).map((p) => p.text), ...(b.card.rows || []).map((r) => r.text), ...(b.versions || []), ...(b.split || []), ...(b.reach || []), b.kept, b.legend, b.lock, b.shield]]);
     for (const s of d.steps) shown.push([`${ch.id} / ${s.title}`, [s.title, s.text, s.meter, ...s.chips.flatMap((c) => [c.label, c.value])]]);
   }
-  shown.push(["ageBins", story.ageBins.flatMap((b) => [b.label, b.mean, b.n])]);
+  shown.push(["popularity", [story.popularity.mean, story.popularity.median]]);
+  shown.push(["playlists", story.playlists.flatMap((p) => [p.label, p.mean, p.n])]);
+  shown.push(["valCurve", story.valCurve.flatMap((v) => [v.depth, v.train, v.cv])]);
+  shown.push(["hitTest", Object.values(story.hitTest)]);
   shown.push(["layers", [...story.layers.flatMap((l) => [l.r2, l.label]), story.testR2, story.clusters.r2]]);
   shown.push(["models", story.models.map((m) => m.r2)]);
   shown.push(["soundTypes", story.soundTypes.flatMap((t) => [t.short, t.share, t.hits])]);

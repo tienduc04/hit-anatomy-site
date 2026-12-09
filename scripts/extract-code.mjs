@@ -21,6 +21,19 @@ export const src = (cell) => (Array.isArray(cell.source) ? cell.source.join("") 
 export const loadNotebook = (path = NB_PATH) => JSON.parse(readFileSync(path, "utf8"));
 export const filterLines = (text) => text.split("\n").filter((l) => !DROP.some((re) => re.test(l)));
 export const allSteps = (story) => story.chapters.flatMap((c) => c.drawer?.steps || []);
+export function csvRows(text) { // quoted CSV → rows of fields
+  const rows = [[""]];
+  let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i], row = rows[rows.length - 1];
+    if (q) { if (c === '"' && text[i + 1] === '"') { row[row.length - 1] += c; i++; } else if (c === '"') q = false; else row[row.length - 1] += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") row.push("");
+    else if (c === "\n") rows.push([""]);
+    else if (c !== "\r") row[row.length - 1] += c;
+  }
+  return rows.filter((r) => r.length > 1);
+}
 
 function main() {
   const nb = loadNotebook();

@@ -101,7 +101,6 @@ kbd { font: .68rem var(--mono); padding: .15em .45em; border-radius: 5px; border
 .phead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 1.2rem; }
 .beatnav { display: flex; align-items: center; gap: 10px; margin: 0; font: .74rem var(--mono); letter-spacing: .04em; color: rgba(238, 240, 236, 0.52); text-shadow: none; }
 .beatnav .on { color: var(--em); }
-.beatnav em { font-style: normal; color: var(--ink); margin-left: 4px; padding-left: 12px; border-left: 1px solid rgba(238, 240, 236, 0.16); }
 .pill { display: inline-block; margin: 0; padding: .45em 1em; border-radius: 999px; background: var(--em); color: #04170b;
   font: 600 .82rem var(--sans); letter-spacing: .02em; text-transform: uppercase; text-shadow: none; box-shadow: 0 0 24px -6px var(--em); }
 .left .btitle { font: 700 clamp(2.2rem, 3.6vw, 3.8rem)/1.04 var(--sans); letter-spacing: -0.025em; margin: 0 0 2.2rem; }
@@ -157,6 +156,9 @@ kbd { font: .68rem var(--mono); padding: .15em .45em; border-radius: 5px; border
 .chart .b.dim { background: rgba(238, 240, 236, .16); box-shadow: none; }
 .chart.age .b { background: linear-gradient(180deg, #4ade80, rgba(29, 185, 84, .25)); }
 .ring { display: grid; place-items: center; height: 150px; }
+.kv { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+.kv li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font: .74rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.kv b { font-weight: 600; color: #f8fafc; text-align: right; }
 .ring svg { width: 140px; height: 140px; transform: rotate(-90deg); }
 .card .foot { font: .66rem var(--mono); color: var(--muted); margin: 1.8rem 0 0; text-transform: uppercase; letter-spacing: .04em; }
 
