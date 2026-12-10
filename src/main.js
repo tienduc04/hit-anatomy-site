@@ -37,7 +37,6 @@ const POSES = Object.fromEntries(Object.entries({
   conclusion: { lay: "shell", dist: 13.5, pitch: 0.32, yaw: 0.25, lookY: 0, sphere: 1, bloom: 1.0 },
   hits:       { lay: "hitShell", dist: 12.5, pitch: 0.32, yaw: 0.25, lookY: 0, sphere: 1, bloom: 0.9 },
   hitModels:  { lay: "column", dist: 11.5, pitch: 0.12, yaw: 0.4, lookY: 0, shift: -0.02, bloom: 0.8, dsize: 0.085, plane: 1, cutY: 0.62 },
-  p4matrix:   { lay: "matrix", dist: 8, pitch: 0, yaw: 0, lookY: 0.15, shift: 0.03, g_matrix: 1, dsize: 0.05 },
   hitTuned:   { lay: "column", dist: 11.5, pitch: 0.12, yaw: 0.4, lookY: 0, shift: -0.02, bloom: 0.8, dsize: 0.085, plane: 1, cutY: 0.42 },
   p4test:     { lay: "matrixTest", dist: 9.6, pitch: 0, yaw: 0, lookY: 0.15, shift: 0.03, g_matrix: 1, dsize: 0.09 },
   p4use:      { lay: "screen", dist: 7, pitch: 0.9, yaw: 0, lookY: 0, shift: 0.04, rec: 1, bloom: 0.7, dsize: 0.05 },

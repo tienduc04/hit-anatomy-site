@@ -1895,21 +1895,36 @@
     {
       "id": "hits",
       "tab": "Hits",
-      "part": "Part 4 · Joschka · 1 / 6",
-      "title": "Hit or not?",
-      "stat": "22.6% hits",
-      "statLabel": "Popularity ≥ 60 // 9.3% at ≥ 70: too rare",
+      "part": "Part 4 · Joschka · 1 / 5",
+      "title": "Goal: a model that spots hits",
+      "stat": "Hit = popularity ≥ 60",
+      "statLabel": "22.6% of songs // ≥ 70: only 9.3%, too rare",
       "text": [
-        "Part 4 turns popularity into a yes/no label.",
-        "Joschka uses ≥ 60: 22.6% of songs are hits, enough to learn from; at ≥ 70 only 9.3% are.",
-        "Songs with popularity 0 stay in: the model must screen out every non-hit, and real catalogues have them too. Without them hit60 would be 24.93%.",
+        "Goal: a model that sorts songs into hit or not a hit.",
+        "Threshold 60: 22.6% of songs are hits, enough for a model to learn from.",
+        "Threshold 70 leaves only 9.3% hits: too imbalanced, the model would miss even more hits.",
+        "Popularity-0 songs stay in: the model must learn to call them non-hits. Removing them would be survivor bias (hit60 would rise to 24.93%).",
         "Features and song-group split are the same as in Part 3."
       ],
       "card": {
-        "kind": "plain",
-        "value": "22.6% / 9.3%",
-        "label": "Songs that count as hits // popularity ≥ 60 / ≥ 70",
-        "foot": "Green dots = hits (HIT toggle in the code drawer) // Part 4 models use hit ≥ 60"
+        "kind": "kv",
+        "value": "≥ 60",
+        "label": "The hit threshold // share of songs that are hits",
+        "rows": [
+          {
+            "k": "≥ 60 (chosen)",
+            "v": "22.63%"
+          },
+          {
+            "k": "≥ 70",
+            "v": "9.29% · too rare"
+          },
+          {
+            "k": "≥ 60 without pop 0",
+            "v": "24.93%"
+          }
+        ],
+        "foot": "Green dots = hits (HIT toggle in the code drawer) // popularity-0 songs kept"
       },
       "callouts": [],
       "drawer": {
@@ -1995,22 +2010,22 @@
     },
     {
       "id": "hitModels",
-      "part": "Part 4 · Joschka · 2 / 6",
-      "title": "Accuracy flatters",
-      "stat": "77.41%",
-      "statLabel": "Accuracy of always saying \"no hit\" // the baseline",
+      "part": "Part 4 · Joschka · 2 / 5",
+      "title": "Train the models and compare",
+      "stat": "XGBoost 0.8157",
+      "statLabel": "Best ROC-AUC // 5-fold GroupKFold CV",
       "text": [
-        "Five classifiers, scored with 5-fold GroupKFold.",
-        "A baseline that always says no hit is right 77.41% of the time, so accuracy says little.",
-        "ROC-AUC measures how well a model ranks hits above non-hits: logistic regression 0.7881, one decision tree 0.7231, random forest 0.8057, XGBoost 0.8157.",
-        "XGBoost is chosen over logistic regression: slightly higher recall (31.91% vs 26.01%) for slightly lower precision (68.80% vs 72.99%).",
-        "The column sorts songs by score; the plane is the default threshold."
+        "Five classifiers, same features, scored with 5-fold GroupKFold.",
+        "A baseline that always says no hit is right 77.41% of the time but finds no hit: accuracy alone says little.",
+        "XGBoost is best: ROC-AUC 0.8157 and F1 0.4359 (logistic regression 0.7881, random forest 0.8057, one tree 0.7231).",
+        "Precision vs recall: 68.80% of the songs it flags are hits, but it finds only 31.91% of all hits, so about 70% are missed.",
+        "XGBoost beats logistic regression on recall (31.91% vs 26.01%) for slightly lower precision (68.80% vs 72.99%)."
       ],
       "card": {
         "kind": "auc",
         "value": "XGBoost 0.8157",
         "label": "Cross-validated ROC-AUC // 0.5 = guessing",
-        "foot": "0.5 = guessing // XGBoost accuracy 81.34%"
+        "foot": "0.5 = guessing // XGBoost: precision 68.80% · recall 31.91%"
       },
       "callouts": [
         {
@@ -2060,72 +2075,7 @@
                 "value": "31.91%"
               }
             ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "p4matrix",
-      "part": "Part 4 · Joschka · 3 / 6",
-      "title": "Right when it says hit, but misses most",
-      "stat": "31.91%",
-      "statLabel": "of hits found (recall) // default XGBoost, 5-fold CV",
-      "text": [
-        "Of the songs XGBoost flags as hits, 68.80% really are hits (precision).",
-        "But it finds only 31.91% of all hits (recall): it says hit only when it is very sure, and misses about 70% of them.",
-        "For a label that wants to spot promising songs, missing two out of three hits is the bigger problem."
-      ],
-      "card": {
-        "kind": "kv",
-        "value": "68.80% / 31.91%",
-        "label": "Precision / recall // default XGBoost, 5-fold CV",
-        "rows": [
-          {
-            "k": "Precision",
-            "v": "flagged songs that are hits"
           },
-          {
-            "k": "Recall",
-            "v": "hits that get flagged"
-          },
-          {
-            "k": "F1",
-            "v": "0.4359"
-          }
-        ],
-        "foot": "Block sizes follow the CV precision and recall // green = hit · light grey = flagged, not a hit"
-      },
-      "callouts": [
-        {
-          "at": "a0",
-          "side": 0,
-          "text": "Flagged · hit",
-          "dy": 0
-        },
-        {
-          "at": "a1",
-          "side": 0,
-          "text": "Flagged · not a hit",
-          "dy": 0
-        },
-        {
-          "at": "a2",
-          "side": 0,
-          "text": "Missed hits",
-          "dy": 0
-        },
-        {
-          "at": "a3",
-          "side": 0,
-          "text": "Not flagged · not a hit",
-          "dy": 0
-        }
-      ],
-      "drawer": {
-        "title": "Code drawer // precision and recall",
-        "sub": "Part 4 · Joschka · scikit-learn",
-        "foot": "Metrics: precision = 68.80% | recall = 31.91% | F1 = 0.4359",
-        "steps": [
           {
             "title": "Five metrics per model",
             "text": "cross_validate scores every classifier on the same 5 group folds.",
@@ -2155,20 +2105,20 @@
     },
     {
       "id": "hitTuned",
-      "part": "Part 4 · Joschka · 4 / 6",
-      "title": "Tuned to catch hits",
-      "stat": "63.84%",
-      "statLabel": "of hits found // weighted XGBoost, 5-fold CV",
+      "part": "Part 4 · Joschka · 3 / 5",
+      "title": "Adjust the model",
+      "stat": "31.91% → 63.84%",
+      "statLabel": "Hits found (recall) // before → after, 5-fold CV",
       "text": [
-        "Hits are weighted 3.43 times (scale_pos_weight).",
-        "The threshold moves from 0.5 to 0.5466, the value with the best F1 on the out-of-fold predictions.",
-        "Precision drops from 68.80% to 51.03%, recall doubles from 31.91% to 63.84%, and F1 rises from 0.4359 to 0.5672.",
-        "The threshold was tuned on the same predictions these numbers come from, so the test set is the honest check."
+        "Weight hits higher: non-hits outnumber hits 3.43 to 1, so hits get weight 3.43 (scale_pos_weight).",
+        "Tune the threshold for the best F1, the balance of precision and recall: 0.5 → 0.5466.",
+        "Before → after: precision 68.80% → 51.03%, recall 31.91% → 63.84%, F1 0.4359 → 0.5672.",
+        "The model now finds about two thirds of the hits, and more than half of its flags are still hits."
       ],
       "card": {
         "kind": "tuned",
         "value": "51.03% / 63.84%",
-        "label": "Precision / recall // grey: default · green: weighted + tuned",
+        "label": "Precision / recall // grey: before · green: after",
         "foot": "Both from 5-fold CV // threshold 0.5466"
       },
       "callouts": [
@@ -2233,39 +2183,43 @@
     },
     {
       "id": "p4test",
-      "part": "Part 4 · Joschka · 5 / 6",
-      "title": "Checked once on unseen songs",
+      "part": "Part 4 · Joschka · 4 / 5",
+      "title": "Use the model on the test set",
       "stat": "63.80%",
       "statLabel": "of test hits found // threshold 0.5466",
       "text": [
-        "On the test songs the tuned model finds 63.80% of hits.",
-        "51.83% of the songs it flags are hits, against 22.80% by chance.",
-        "F1 0.5719 and ROC-AUC 0.8132 are close to cross-validation (0.5672 and 0.8157), so the model holds up on new songs.",
-        "Accuracy is 78.22%, barely above always saying no hit: the model trades accuracy for finding hits."
+        "The final model is trained on all 22,694 training songs and used once on the 5,657 test songs.",
+        "It finds 63.80% of the test hits, and 51.83% of the songs it flags are hits (22.80% by chance).",
+        "Test and training (CV) numbers are almost the same: precision 51.83% vs 51.03%, recall 63.80% vs 63.84%, F1 0.5719 vs 0.5672, ROC-AUC 0.8132 vs 0.8157.",
+        "So the model holds up on new songs: no overfitting."
       ],
       "card": {
         "kind": "kv",
-        "value": "51.83% / 63.80%",
-        "label": "Precision / recall on test songs",
+        "value": "Test ≈ CV",
+        "label": "Test songs vs 5-fold CV // weighted XGBoost, threshold 0.5466",
         "rows": [
           {
-            "k": "Accuracy",
-            "v": "78.22%"
+            "k": "Precision",
+            "v": "51.83% / 51.03%"
+          },
+          {
+            "k": "Recall",
+            "v": "63.80% / 63.84%"
           },
           {
             "k": "F1",
-            "v": "0.5719"
+            "v": "0.5719 / 0.5672"
           },
           {
             "k": "ROC-AUC",
-            "v": "0.8132 (CV 0.8157)"
+            "v": "0.8132 / 0.8157"
           },
           {
-            "k": "Hits by chance",
-            "v": "22.80%"
+            "k": "Accuracy",
+            "v": "78.22% (test)"
           }
         ],
-        "foot": "Only test songs light up // weighted XGBoost, threshold 0.5466"
+        "foot": "test / CV // only test songs light up"
       },
       "callouts": [
         {
@@ -2331,28 +2285,33 @@
     },
     {
       "id": "p4use",
-      "part": "Part 4 · Joschka · 6 / 6",
-      "title": "A first screen, not the final call",
+      "part": "Part 4 · Joschka · 5 / 5",
+      "title": "Business relevance",
       "stat": "51.83%",
       "statLabel": "of flagged songs are hits // vs 22.80% by chance",
       "text": [
-        "The label can run incoming releases through the model.",
-        "More than half of the songs it flags are hits, more than twice the base rate, and it catches about two thirds of all hits.",
-        "Promotion money can go to the flagged songs first.",
-        "It does not replace judgement: artist fame and marketing are not in the data, and popularity is one snapshot from January 2020."
+        "Over half of the songs the model flags are real hits: 51.83%, more than twice the 22.80% by chance.",
+        "It finds about two thirds of all hits (63.80%).",
+        "The label can screen new releases and spend promotion money on the flagged songs first.",
+        "A more conservative label can raise the threshold: fewer songs flagged, more of them hits (the default model reached 68.80%), but more hits missed.",
+        "It supports judgement, not replaces it: artist fame and marketing are not in the data."
       ],
       "card": {
         "kind": "kv",
         "value": "Screen, then decide",
-        "label": "How to use the classifier",
+        "label": "How the label can use the classifier",
         "rows": [
           {
-            "k": "Screen",
-            "v": "flag incoming releases"
+            "k": "Flagged = hit",
+            "v": "51.83%"
           },
           {
-            "k": "Budget",
-            "v": "promote flagged songs first"
+            "k": "Hits found",
+            "v": "63.80%"
+          },
+          {
+            "k": "Safer",
+            "v": "raise the threshold"
           },
           {
             "k": "Limit",
