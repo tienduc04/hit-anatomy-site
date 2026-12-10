@@ -53,7 +53,12 @@
       "title": "Why this project?",
       "stat": "Which songs to promote?",
       "statLabel": "The record label's question // limited budget",
-      "text": "A record label has limited money to promote songs, and these decisions are often based on gut feeling. Spotify already gives every song a popularity score from 0 to 100. That gave us the idea: if we knew which song characteristics go together with that score, a label could decide better which songs to promote and where to spend its budget. This leads to two questions.",
+      "text": [
+        "A record label has limited money to promote songs, and often decides by gut feeling.",
+        "Spotify gives every song a popularity score from 0 to 100.",
+        "Our idea: find which song characteristics go together with that score, so the label can decide which songs to promote and where to spend its budget.",
+        "This leads to two questions."
+      ],
       "card": {
         "kind": "questions",
         "value": "Our two questions",
@@ -87,7 +92,11 @@
           "steps": [
             {
               "head": "Where the data comes from",
-              "text": "Kaggle \"30000 Spotify Songs\", a snapshot from January 2020: 471 Spotify playlists in 6 genres and 24 subgenres, and a song gets its playlist's genre. Popularity is Spotify's score from 0 to 100, based on plays and how recent they are.",
+              "text": [
+                "Kaggle \"30000 Spotify Songs\", a snapshot from January 2020.",
+                "471 Spotify playlists in 6 genres and 24 subgenres; a song gets its playlist's genre.",
+                "Popularity is Spotify's score from 0 to 100, based on plays and how recent they are."
+              ],
               "legend": "White = same song, another playlist",
               "card": {
                 "kicker": "Raw data",
@@ -106,7 +115,11 @@
             },
             {
               "head": "Loading and missing values",
-              "text": "Loaded straight from Kaggle, because saving the file in Excel changes the data. 32,833 rows: one row = one song in one playlist. 5 rows have no name, artist or album: removed, 32,828 left.",
+              "text": [
+                "Loaded straight from Kaggle, because saving the file in Excel changes the data.",
+                "32,833 rows: one row = one song in one playlist.",
+                "5 rows have no name, artist or album: removed, 32,828 left."
+              ],
               "card": {
                 "kicker": "Missing values",
                 "value": "32,828",
@@ -117,7 +130,11 @@
             },
             {
               "head": "First look at popularity",
-              "text": "Per row, popularity averages 42.5 (median 45) and 8.2% of rows sit at 0. 90% of songs (25,535) are in only 1 playlist: each ring of the staircase holds the songs found in that many playlists.",
+              "text": [
+                "Per row, popularity averages 42.5 (median 45) and 8.2% of rows sit at 0.",
+                "90% of songs (25,535) are in only 1 playlist.",
+                "Each ring of the staircase holds the songs found in that many playlists."
+              ],
               "reach": [
                 25535,
                 2112,
@@ -160,7 +177,11 @@
           "steps": [
             {
               "head": "One row per song (Step 5)",
-              "text": "Grouped by the unique track ID: 32,828 rows become 28,352 songs. Genre dummies: 1 if the song is in that genre, 0 if not (6 genres, 24 subgenres), so a song in two genres counts once but keeps both.",
+              "text": [
+                "Grouped by the unique track ID: 32,828 rows become 28,352 songs.",
+                "Genre dummies: 1 if the song is in that genre, 0 if not (6 genres, 24 subgenres).",
+                "A song in two genres counts once but keeps both."
+              ],
               "card": {
                 "kicker": "Genre dummies",
                 "value": "28,352",
@@ -191,7 +212,12 @@
             },
             {
               "head": "Data quality checks (Step 5b)",
-              "text": "Per song, popularity averages 39.3 (was 42.5), median 42. One invalid song (tempo 0, 4 seconds) is removed: 28,351 left. 1,215 songs (4%) tie for their main genre, which only affects charts. Genres and playlists correlate at 0.77: the features overlap.",
+              "text": [
+                "Per song, popularity averages 39.3 (was 42.5), median 42.",
+                "One invalid song (tempo 0, 4 seconds) is removed: 28,351 left.",
+                "1,215 songs (4%) tie for their main genre, which only affects charts.",
+                "Genres and playlists correlate at 0.77: the features overlap."
+              ],
               "card": {
                 "kicker": "Data quality checks",
                 "value": "28,351",
@@ -228,7 +254,11 @@
             {
               "title": "Song Age & Zero Popularity",
               "head": "Release dates (Step 6)",
-              "text": "94% have a full date; year only → 1 July, year and month → the 15th, at most about 6 months off. Song age runs to 29 January 2020; years 1957–2020, half of the songs under 3.6 years old. Popularity 0 (9.2% of songs, almost all in 1 playlist) is kept.",
+              "text": [
+                "94% have a full date; year only → 1 July, year and month → the 15th, at most about 6 months off.",
+                "Song age runs to 29 January 2020; years 1957–2020, half of the songs under 3.6 years old.",
+                "Popularity 0 (9.2% of songs, almost all in 1 playlist) is kept."
+              ],
               "mark": "6% year-only → 07-01 · day 15",
               "card": {
                 "kicker": "Reference date",
@@ -555,7 +585,11 @@
             {
               "title": "Dual Hit Thresholds",
               "head": "Hit labels (Step 8)",
-              "text": "A record label decides yes or no: promote a song or not. hit60 marks 22.6% of songs (the top quarter), hit70 9.3% (the top 10%). Both are kept; Part 4 chose hit60.",
+              "text": [
+                "A record label decides yes or no: promote a song or not.",
+                "hit60 marks 22.6% of songs (the top quarter), hit70 9.3% (the top 10%).",
+                "Both are kept; Part 4 chose hit60."
+              ],
               "card": {
                 "kicker": "Hit candidates",
                 "pills": [
@@ -574,7 +608,11 @@
             {
               "title": "Group Song Versions",
               "head": "Song groups (Step 9)",
-              "text": "The same song can be released several times with different track IDs, such as an album version and a single. Same name + same artist = one song_group: 26,158 groups, 1,750 of them with several versions, kept together to avoid leakage.",
+              "text": [
+                "The same song can be released several times with different track IDs, such as an album version and a single.",
+                "Same name + same artist = one song_group: 26,158 groups, 1,750 of them with several versions.",
+                "Versions are kept together to avoid leakage."
+              ],
               "versions": [
                 "Album",
                 "Single",
@@ -625,7 +663,11 @@
             {
               "title": "Group-Locked Split",
               "head": "Train / test split (Step 10)",
-              "text": "80% training (22,694 songs), 20% test (5,657), split by song group: 0 groups on both sides. The hit share is almost equal, 22.6% vs 22.8%. The whole team uses this one split, saved as songs_clean.csv.",
+              "text": [
+                "80% training (22,694 songs), 20% test (5,657), split by song group: 0 groups on both sides.",
+                "The hit share is almost equal, 22.6% vs 22.8%.",
+                "The whole team uses this one split, saved as songs_clean.csv."
+              ],
               "shield": "0 overlap",
               "card": {
                 "kicker": "Ready for modelling",
@@ -728,7 +770,11 @@
       "title": "Sound types and song age",
       "stat": "k = 6",
       "statLabel": "Sound types // elbow method + silhouette score",
-      "text": "Do songs that sound alike, or were released at the same time, have similar popularity? Rachel scales nine audio features on the training songs only, because tempo (about 121 BPM) would outweigh the 0–1 features. The elbow method and the silhouette score both point to six groups. k-means learns the groups on training songs, then every song gets its type, so test songs follow the same rules.",
+      "text": [
+        "Nine audio features are scaled on the training songs only: tempo (about 121 BPM) would otherwise outweigh the 0–1 features.",
+        "The elbow method and the silhouette score both point to six groups.",
+        "k-means learns the groups on training songs, then every song gets its type, so test songs follow the same rules."
+      ],
       "card": {
         "kind": "kv",
         "value": "4 steps",
@@ -831,7 +877,12 @@
       "title": "Share of hits by sound type",
       "stat": "27.1% vs 6.4%",
       "statLabel": "Hits // happy & danceable vs instrumental electronic",
-      "text": "Happy & danceable songs, cheerful and easy to dance to, make up 32.4% of songs and have the most hits: 27.1%. Rap / spoken follows with 23.7%, calm acoustic 23.5%, loud & intense 22.0%, live recordings 18.7%. Instrumental electronic tracks, almost without vocals and mostly EDM, reach only 6.4%. Silhouette 0.159: the groups overlap, so they describe the catalogue, not sharp categories.",
+      "text": [
+        "Happy & danceable songs (cheerful, easy to dance to) make up 32.4% of songs and have the most hits: 27.1%.",
+        "Rap / spoken 23.7%, calm acoustic 23.5%, loud & intense 22.0%, live recordings 18.7%.",
+        "Instrumental electronic tracks (almost no vocals, mostly EDM) reach only 6.4%.",
+        "Silhouette 0.159: the groups overlap, so they describe the catalogue, not sharp categories."
+      ],
       "card": {
         "kind": "types",
         "value": "6.4% → 27.1% hits",
@@ -911,7 +962,12 @@
       "title": "How much does sound matter?",
       "stat": "1.8%",
       "statLabel": "of the differences in popularity // explained by the sound type",
-      "text": "Real, but small. Kruskal-Wallis H = 545.1, p < 0.001: the groups do differ, but with about 28,000 songs even small differences become significant. The clouds overlap, and every sound type holds both songs with popularity 0 and big hits. The models confirm it: in Part 3, adding the sound types changed R² by at most 0.003.",
+      "text": [
+        "Real, but small.",
+        "Kruskal-Wallis H = 545.1, p < 0.001: the groups do differ, but with about 28,000 songs even small differences become significant.",
+        "The clouds overlap: every sound type holds both songs with popularity 0 and big hits.",
+        "The models confirm it: in Part 3, adding the sound types changed R² by at most 0.003."
+      ],
       "card": {
         "kind": "kv",
         "value": "1.8%",
@@ -993,7 +1049,13 @@
       "title": "Song age: a U-shape across decades",
       "stat": "49 → 34 → 43",
       "statLabel": "Median popularity // before 1990 · 2000s · 2010s",
-      "text": "Median popularity by release decade: 49 before 1990, 42 in the 1990s, 34 in the 2000s, 43 in the 2010s. Old songs are surviving classics, not typical old songs. Within one decade, vocals help everywhere (instrumentalness −0.21 for 2010s songs), loudness helps older songs (+0.18 for the 2000s) but not new ones, and among 2010s songs calmer, acoustic songs do better (+0.17). The 2000s dip appears in all six sound types, so it comes from age, not sound.",
+      "text": [
+        "Median popularity by release decade: 49 before 1990, 42 in the 1990s, 34 in the 2000s, 43 in the 2010s.",
+        "Old songs are surviving classics, not typical old songs.",
+        "Within one decade, vocals help everywhere (instrumentalness −0.21 for 2010s songs).",
+        "Loudness helps older songs (+0.18 for the 2000s) but not new ones; among 2010s songs, calmer acoustic songs do better (+0.17).",
+        "The 2000s dip appears in all six sound types, so it comes from age, not sound."
+      ],
       "card": {
         "kind": "decades",
         "value": "U-shape",
@@ -1078,7 +1140,11 @@
       "title": "What this means for the label",
       "stat": "< 2%",
       "statLabel": "of popularity explained by sound type",
-      "text": "Don't lead with instrumental tracks: only 6.4% of them are hits, against 27.1% of happy, danceable songs. Treat new releases and classics differently: both are popular, songs from the 2000s sit in the dip, and what works differs by decade. Let sound support decisions, not make them: genre, age and things outside the data matter more.",
+      "text": [
+        "Don't lead with instrumental tracks: only 6.4% of them are hits, against 27.1% of happy, danceable songs.",
+        "Treat new releases and classics differently: both are popular, songs from the 2000s sit in the dip, and what works differs by decade.",
+        "Let sound support decisions, not make them: genre, age and things outside the data matter more."
+      ],
       "card": {
         "kind": "kv",
         "value": "3 takeaways",
@@ -1145,7 +1211,11 @@
       "title": "A fair test before any model",
       "stat": "5 folds",
       "statLabel": "GroupKFold // all versions of a song in one fold",
-      "text": "Five checks stop the notebook if the input is wrong: every column there, one row per song, no song group on both sides, data not yet scaled, no missing values. Each model is scored with 5-fold GroupKFold on the 22,694 training songs, and scaling is learned inside each fold. The 5,657 test songs stay locked until the best model has been chosen.",
+      "text": [
+        "Five checks stop the notebook if the input is wrong: every column there, one row per song, no song group on both sides, data not yet scaled, no missing values.",
+        "Each model is scored with 5-fold GroupKFold on the 22,694 training songs; scaling is learned inside each fold.",
+        "The 5,657 test songs stay locked until the best model has been chosen."
+      ],
       "card": {
         "kind": "kv",
         "value": "22,694 / 5,657",
@@ -1270,7 +1340,11 @@
       "title": "Trees beat straight lines",
       "stat": "12.6% → 21.7% R²",
       "statLabel": "Linear vs XGBoost // 5-fold GroupKFold CV",
-      "text": "Song age alone shows why: a straight line cannot follow the U, a tree can. With audio + genre + age and 5-fold group CV: mean model 0.000, Lasso 0.119, linear and Ridge 0.126, one decision tree 0.142, random forest 0.216, XGBoost 0.217. Age adds nothing to the linear model (0.126 → 0.126) but lifts XGBoost from 0.149 to 0.217.",
+      "text": [
+        "Song age shows why: a straight line cannot follow the U, a tree can.",
+        "Audio + genre + age, 5-fold group CV: mean model 0.000, Lasso 0.119, linear and Ridge 0.126, one decision tree 0.142, random forest 0.216, XGBoost 0.217.",
+        "Age adds nothing to the linear model (0.126 → 0.126) but lifts XGBoost from 0.149 to 0.217."
+      ],
       "card": {
         "kind": "models",
         "value": "XGBoost 21.7%",
@@ -1369,7 +1443,12 @@
       "title": "Deeper trees only memorise",
       "stat": "0.211",
       "statLabel": "CV R² from depth 12 on // random forest",
-      "text": "A validation curve for the random forest's max_depth. At depth 4 both scores are low (train 0.146, CV 0.138): the model underfits. CV R² rises to 0.211 at depth 12 and then stays flat, while train R² keeps climbing to 0.650: the extra depth only memorises training songs. So the chosen depth 16, at the edge of the grid, is safe.",
+      "text": [
+        "A validation curve for the random forest's max_depth.",
+        "Depth 4: both scores are low (train 0.146, CV 0.138), so the model underfits.",
+        "CV R² rises to 0.211 at depth 12 and then stays flat, while train R² keeps climbing to 0.650: the extra depth only memorises training songs.",
+        "So the chosen depth 16, at the edge of the grid, is safe."
+      ],
       "card": {
         "kind": "kv",
         "value": "0.650 vs 0.211",
@@ -1465,7 +1544,11 @@
       "title": "What explains popularity",
       "stat": "8.4% → 28.2% R²",
       "statLabel": "Explained variance // XGBoost, 5-fold GroupKFold CV",
-      "text": "XGBoost, one feature group at a time (5-fold CV): audio alone 0.084, + genre 0.149, + age 0.217, + subgenre 0.282. The playlist count instead of subgenres reaches 0.244. Rachel's six sound types add at most 0.003: they are built from the same audio features, so a tree can already split on danceability or energy directly.",
+      "text": [
+        "XGBoost, one feature group at a time (5-fold CV): audio alone 0.084, + genre 0.149, + age 0.217, + subgenre 0.282.",
+        "The playlist count instead of subgenres reaches 0.244.",
+        "Rachel's six sound types add at most 0.003: they are built from the same audio features, so a tree can already split on danceability or energy directly."
+      ],
       "card": {
         "kind": "layers",
         "value": "R² 28.2%",
@@ -1564,7 +1647,12 @@
       "title": "Keep or drop the zeros?",
       "stat": "16.35 → 14.63",
       "statLabel": "Test MAE // keep vs drop popularity-0 songs",
-      "text": "Every model ran twice: with all training songs (keep) and without the 9.2% at popularity 0 (drop). Without them the errors shrink (MAE 14.63 instead of 16.35), but R² falls too (CV 0.235 instead of 0.282). The two versions are scored on different test songs, so they cannot be compared one to one. The final model keeps them.",
+      "text": [
+        "Every model ran twice: with all training songs (keep) and without the 9.2% at popularity 0 (drop).",
+        "Without them the errors shrink (MAE 14.63 instead of 16.35), but R² falls too (CV 0.235 instead of 0.282).",
+        "The two versions are scored on different test songs, so they cannot be compared one to one.",
+        "The final model keeps them."
+      ],
       "card": {
         "kind": "kv",
         "value": "keep",
@@ -1654,7 +1742,13 @@
       "title": "Pull back: most of popularity is not in the data",
       "stat": "70.6% unexplained",
       "statLabel": "Test songs // outside the best model",
-      "text": "Chosen by CV before the test set was touched: XGBoost with audio, genre, subgenre and age. On unseen test songs it explains 29.4% (test R² 0.294, close to CV 0.282) and is off by about 16 points (MAE 16.35, RMSE 19.86). The results match the expected ranges, so there is no sign of leakage. The other 70.6% is what the data cannot see: artist fame, marketing, timing.",
+      "text": [
+        "Chosen by CV before the test set was touched: XGBoost with audio, genre, subgenre and age.",
+        "On unseen test songs it explains 29.4% (test R² 0.294, close to CV 0.282).",
+        "It is off by about 16 points (MAE 16.35, RMSE 19.86).",
+        "The results match the expected ranges, so there is no sign of leakage.",
+        "The other 70.6% is what the data cannot see: artist fame, marketing, timing."
+      ],
       "card": {
         "kind": "test",
         "value": "29.4%",
@@ -1715,7 +1809,11 @@
       "title": "Hit or not?",
       "stat": "22.6% hits",
       "statLabel": "Popularity ≥ 60 // 9.3% at ≥ 70: too rare",
-      "text": "Part 4 turns popularity into a yes/no label. Joschka uses ≥ 60: 22.6% of songs are hits, enough to learn from; at ≥ 70 only 9.3% are. Features and song-group split are the same as in Part 3.",
+      "text": [
+        "Part 4 turns popularity into a yes/no label.",
+        "Joschka uses ≥ 60: 22.6% of songs are hits, enough to learn from; at ≥ 70 only 9.3% are.",
+        "Features and song-group split are the same as in Part 3."
+      ],
       "card": {
         "kind": "plain",
         "value": "22.6% / 9.3%",
@@ -1780,7 +1878,12 @@
       "title": "Accuracy flatters",
       "stat": "77.41%",
       "statLabel": "Accuracy of always saying \"no hit\" // the baseline",
-      "text": "Five classifiers, scored with 5-fold GroupKFold. A baseline that always says no hit is right 77.41% of the time, so accuracy says little. ROC-AUC measures how well a model ranks hits above non-hits: logistic regression 0.7881, one decision tree 0.7231, random forest 0.8057, XGBoost 0.8157. The column sorts songs by score; the plane is the default threshold.",
+      "text": [
+        "Five classifiers, scored with 5-fold GroupKFold.",
+        "A baseline that always says no hit is right 77.41% of the time, so accuracy says little.",
+        "ROC-AUC measures how well a model ranks hits above non-hits: logistic regression 0.7881, one decision tree 0.7231, random forest 0.8057, XGBoost 0.8157.",
+        "The column sorts songs by score; the plane is the default threshold."
+      ],
       "card": {
         "kind": "auc",
         "value": "XGBoost 0.8157",
@@ -1842,7 +1945,11 @@
       "title": "Right when it says hit, but misses most",
       "stat": "31.91%",
       "statLabel": "of hits found (recall) // default XGBoost, 5-fold CV",
-      "text": "Of the songs XGBoost flags as hits, 68.80% really are hits (precision). But it finds only 31.91% of all hits (recall): it says hit only when it is very sure, and misses about 70% of them. For a label that wants to spot promising songs, missing two out of three hits is the bigger problem.",
+      "text": [
+        "Of the songs XGBoost flags as hits, 68.80% really are hits (precision).",
+        "But it finds only 31.91% of all hits (recall): it says hit only when it is very sure, and misses about 70% of them.",
+        "For a label that wants to spot promising songs, missing two out of three hits is the bigger problem."
+      ],
       "card": {
         "kind": "kv",
         "value": "68.80% / 31.91%",
@@ -1924,7 +2031,12 @@
       "title": "Tuned to catch hits",
       "stat": "63.84%",
       "statLabel": "of hits found // weighted XGBoost, 5-fold CV",
-      "text": "Two changes: hits are weighted 3.43 times (scale_pos_weight), and the threshold moves from 0.5 to 0.5466, the value with the best F1 on the out-of-fold predictions. Precision drops from 68.80% to 51.03%, recall doubles from 31.91% to 63.84%, and F1 rises from 0.4359 to 0.5672. The threshold was tuned on the same predictions these numbers come from, so the test set is the honest check.",
+      "text": [
+        "Hits are weighted 3.43 times (scale_pos_weight).",
+        "The threshold moves from 0.5 to 0.5466, the value with the best F1 on the out-of-fold predictions.",
+        "Precision drops from 68.80% to 51.03%, recall doubles from 31.91% to 63.84%, and F1 rises from 0.4359 to 0.5672.",
+        "The threshold was tuned on the same predictions these numbers come from, so the test set is the honest check."
+      ],
       "card": {
         "kind": "tuned",
         "value": "51.03% / 63.84%",
@@ -1991,7 +2103,12 @@
       "title": "Checked once on unseen songs",
       "stat": "63.80%",
       "statLabel": "of test hits found // threshold 0.5466",
-      "text": "On the test songs the tuned model finds 63.80% of hits, and 51.83% of the songs it flags are hits, against 22.80% by chance. F1 0.5719 and ROC-AUC 0.8132 are close to cross-validation (0.5672 and 0.8157), so the model holds up on new songs. Accuracy is 78.22%, barely above always saying no hit: the model trades accuracy for finding hits.",
+      "text": [
+        "On the test songs the tuned model finds 63.80% of hits.",
+        "51.83% of the songs it flags are hits, against 22.80% by chance.",
+        "F1 0.5719 and ROC-AUC 0.8132 are close to cross-validation (0.5672 and 0.8157), so the model holds up on new songs.",
+        "Accuracy is 78.22%, barely above always saying no hit: the model trades accuracy for finding hits."
+      ],
       "card": {
         "kind": "kv",
         "value": "51.83% / 63.80%",
@@ -2081,7 +2198,12 @@
       "title": "A first screen, not the final call",
       "stat": "51.83%",
       "statLabel": "of flagged songs are hits // vs 22.80% by chance",
-      "text": "The label can run incoming releases through the model: more than half of the songs it flags are hits, more than twice the base rate, and it catches about two thirds of all hits. Promotion money can go to the flagged songs first. It does not replace judgement: artist fame and marketing are not in the data, and popularity is one snapshot from January 2020.",
+      "text": [
+        "The label can run incoming releases through the model.",
+        "More than half of the songs it flags are hits, more than twice the base rate, and it catches about two thirds of all hits.",
+        "Promotion money can go to the flagged songs first.",
+        "It does not replace judgement: artist fame and marketing are not in the data, and popularity is one snapshot from January 2020."
+      ],
       "card": {
         "kind": "kv",
         "value": "Screen, then decide",

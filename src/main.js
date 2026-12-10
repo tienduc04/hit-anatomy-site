@@ -947,13 +947,17 @@ const shownSteps = (b) => b.steps.flatMap((st, i) => (st.skip ? [] : [i])); // s
 const beatHtml = (ch, b, k) => `<p class="part" data-in>${esc(b.part)}</p><div class="phead" data-in data-beat="${esc(b.id)}"><p class="pill">${esc(b.pill)}</p></div>
   <h1 class="btitle" data-in>${esc(b.title)}</h1>
   <ol class="beat" data-in>${shownSteps(b).map((i, j) => `<li><button data-b="${i}" aria-current="${i === k}"><i></i>
-    <span><b>${pad2(j + 1)} · ${esc(b.steps[i].head)}</b><small>${esc(b.steps[i].text)}</small></span></button></li>`).join("")}</ol>`;
+    <span><b>${pad2(j + 1)} · ${esc(b.steps[i].head)}</b>${pointsHtml(b.steps[i].text, "small", true)}</span></button></li>`).join("")}</ol>`;
 const flat = (ch) => (ch.beats || []).flatMap((b) => b.steps.map((st, i) => ({ b, i, n: ALLSTEPS.indexOf(st) }))).filter((f) => !f.b.steps[f.i].skip); // shown steps of the chapter's beats as one run; n = BEAT index over all chapters
 let ALLSTEPS = []; // every beat step of every chapter, in story order = the order of BEAT
+// slide text: a list of points with every number lit; a plain string stays a paragraph
+const hl = (t) => esc(t).replace(/(?<![\w.]|Part )[−+]?\d[\d,]*(?:\.\d+)?(?:s(?![a-z]))?(?: ?%)?/g, (n) => `<b class="num">${n}</b>`);
+const pointsHtml = (t, cls, inline) => !Array.isArray(t) ? `<p class="${cls}">${esc(t)}</p>` : inline // inside a step button: spans, a <ul> may not sit in a <button>
+  ? `<span class="${cls} pts">${t.map((p) => `<span class="pt">${hl(p)}</span>`).join("")}</span>` : `<ul class="${cls} pts">${t.map((p) => `<li class="pt">${hl(p)}</li>`).join("")}</ul>`;
 const leftHtml = (ch, k) => ch.board ? boardHtml(ch) : ch.beats ? beatHtml(ch, flat(ch)[k].b, flat(ch)[k].i) : `<p class="part" data-in>${esc(ch.part)}</p>
   <h1 data-in>${esc(ch.title)}</h1>
   <div class="stat" data-in><strong>${esc(ch.stat)}</strong><span>${esc(ch.statLabel)}</span>${ch.statTag ? `<em>${esc(ch.statTag)}</em>` : ""}</div>
-  <p class="text" data-in>${esc(ch.text)}</p>`;
+  <div data-in>${pointsHtml(ch.text, "text")}</div>`;
 const boardHtml = (ch) => `<p class="part" data-in>${esc(ch.part)}</p><div class="phead" data-in><p class="pill">${esc(ch.board.pill)}</p></div>
   <h1 class="btitle" data-in>${esc(ch.title)}</h1>
   <div class="board" style="grid-template-columns:${ch.board.cols || "1fr 1fr"}">${ch.board.panels.map((p) => `<section class="panel" data-in>

@@ -74,7 +74,7 @@ test("every number shown on the page comes from the notebook", () => {
   shown.push(["hitTuned", story.hitTuned.map((m) => m.pct)]);
   shown.push(["hits", story.hits.flatMap((h) => [h.threshold, h.share])]);
   for (const [where, texts] of shown) {
-    for (const n of nums(texts.join(" "))) assert.ok(allowed(n), `${where}: ${n} is not in the notebook`);
+    for (const n of nums(texts.flat().join(" "))) assert.ok(allowed(n), `${where}: ${n} is not in the notebook`);
   }
 });
 
