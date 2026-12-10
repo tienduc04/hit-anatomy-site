@@ -19,9 +19,10 @@ const POSES = Object.fromEntries(Object.entries({
   // hero = minimal cover page: record seen from above, half below the screen edge, only the LED rim glowing
   // raw = beats 1.1–1.3: matte record with a 110° cutaway on the right (cut)
   cover:      { dist: 3.2, pitch: 1.42, yaw: 0, lookY: 0, shift: 0, hero: 1, rec: 1, bloom: 0.22 },
+  context:    { lay: "catalog", dist: 7.2, pitch: 0.95, yaw: 0, lookY: 0, shift: 0.035, rec: 1, bloom: 0.5, dsize: 0.045 },
   raw:        { dist: 5.8, pitch: 0.78, yaw: 0, lookY: 0, shift: 0.012, rec: 1, bloom: 0.45, cut: 1 },
-  p1age:      { lay: "age", g_age: 1 },
-  p1look:     { lay: "plx", g_plx: 1 },
+  p1age:      { dist: 7, pitch: 0.78, yaw: 0, lookY: 0, shift: 0, bloom: 0.3 }, // chart boards: the scene steps back
+  p1look:     { dist: 7, pitch: 0.78, yaw: 0, lookY: 0, shift: 0, bloom: 0.3 },
   p1ready:    { lay: "record", dist: 5.8, pitch: 0.78, yaw: 0, lookY: 0, shift: 0.012, rec: 1, bloom: 0.45, cut: 1 }, // the songs go back into the record for beats 8–10
   p2q:        { lay: "blob", dist: 9.4, pitch: 0.4, bloom: 0.7 },
   types:      { lay: "types", dist: 10.5, pitch: 0.8, yaw: 0.3, lookY: 0, bloom: 0.7, dsize: 0.06 },
@@ -193,19 +194,6 @@ function buildLayouts() {
   make("zeros", (i) => histAt(i, true), [[-XW, -1.3, 0], [0, -1.3, 0], [XW, -1.3, 0], [-XW - 0.45, zeroTop, 0]], histCol);
   guide("hist", [[-XW - 0.05, -1.2, 0], [XW + 0.05, -1.2, 0], ...[0, 50, 100].flatMap((p) => [[-XW + (p / 100) * 2 * XW, -1.2, 0], [-XW + (p / 100) * 2 * XW, -1.26, 0]]),
     [histX(ps.mean), -1.2, 0], [histX(ps.mean), -0.4, 0]], WHITE, 0.5);
-  // playlists: one strip per playlist count (1, 2, 3, 4+), height = popularity; white tick = the notebook's average
-  const pg = SONG.pl.map((x) => Math.min(x, 4) - 1), pn = [0, 1, 2, 3].map((g) => pg.filter((x) => x === g).length), plX = (g) => -1.2 + g * 0.8;
-  make("plx", (i) => { const w = 0.05 + 0.3 * Math.sqrt(pn[pg[i]] / pn[0]); return [plX(pg[i]) + bell() * w, popY(P[i]), bell() * w]; },
-    [...[0, 1, 2, 3].map((g) => [plX(g), -1.32, 0]), ...story.playlists.map((p, g) => [plX(g) + 0.25, popY(p.mean), 0])]);
-  guide("plx", [[-1.65, -1.2, 0], [1.65, -1.2, 0], ...story.playlists.flatMap((p, g) => [[plX(g) - 0.24, popY(p.mean), 0], [plX(g) + 0.24, popY(p.mean), 0]])], WHITE, 0.7);
-  // Part 1, 7b: one strip per song-age group (notebook cell 48 bins), height = popularity, tick = the group's average
-  const AB = story.ageBins, edges = [1, 2, 3, 5, 10, 20, 30, Infinity], ag = SONG.age.map((a) => edges.findIndex((e) => a <= e));
-  const an = AB.map((_, k) => ag.filter((g) => g === k).length), aX = (k) => -1.47 + k * 0.42;
-  console.assert(ag.every((g) => g >= 0), "every song has an age group"); // self-check
-  make("age", (i) => { const w = 0.03 + 0.11 * Math.sqrt(an[ag[i]] / Math.max(...an)); return [aX(ag[i]) + bell() * w, popY(P[i]), bell() * w]; },
-    AB.map((_, k) => [aX(k), -1.32, 0]));
-  guide("age", [[-1.65, -1.2, 0], [1.65, -1.2, 0], ...AB.flatMap((b, k) => [[aX(k) - 0.16, popY(b.mean), 0], [aX(k) + 0.16, popY(b.mean), 0]]),
-    ...poly(AB.map((b, k) => [aX(k), popY(b.mean), 0]))], WHITE, 0.75);
   // Part 2: scaled audio features = one round cloud; then six sound types. The notebook keeps no per-song cluster or
   // PCA coordinates, so the type of a dot is drawn to match each type's share of songs and share of hits (a sketch).
   make("blob", () => [bell() * 1.15, bell() * 0.95 + 0.1, bell() * 1.15]);
@@ -318,6 +306,7 @@ function buildLayouts() {
   const ht = story.hitTest;
   matrix("matrixTest", (i) => SONG.test[i] === 1, ht.precision / 100, ht.recall / 100);
   // back on the record: songs the tuned model would flag light up (green = hit, white = flagged but not a hit)
+  make("catalog", (i) => LAY.record.pos.subarray(i * 3, i * 3 + 3)); // the context slide: the songs on the record, hits green
   make("screen", (i) => LAY.record.pos.subarray(i * 3, i * 3 + 3), [],
     fixed((i) => (hit(i) ? (rankH.get(i) < a2 ? EM : GREY) : rankR.get(i) < b2 ? PALE : GREY)));
   guide("matrix", [[-1.5, 0.15, 0], [1.5, 0.15, 0], [0, -1.35, 0], [0, 1.65, 0]], WHITE, 0.35);
@@ -961,16 +950,54 @@ const beatHtml = (ch, b, k) => `<p class="part" data-in>${esc(b.part)}</p><div c
     <span><b>${pad2(j + 1)} · ${esc(b.steps[i].head)}</b><small>${esc(b.steps[i].text)}</small></span></button></li>`).join("")}</ol>`;
 const flat = (ch) => (ch.beats || []).flatMap((b) => b.steps.map((st, i) => ({ b, i, n: ALLSTEPS.indexOf(st) }))).filter((f) => !f.b.steps[f.i].skip); // shown steps of the chapter's beats as one run; n = BEAT index over all chapters
 let ALLSTEPS = []; // every beat step of every chapter, in story order = the order of BEAT
-const leftHtml = (ch, k) => ch.beats ? beatHtml(ch, flat(ch)[k].b, flat(ch)[k].i) : `<p class="part" data-in>${esc(ch.part)}</p>
+const leftHtml = (ch, k) => ch.board ? boardHtml(ch) : ch.beats ? beatHtml(ch, flat(ch)[k].b, flat(ch)[k].i) : `<p class="part" data-in>${esc(ch.part)}</p>
   <h1 data-in>${esc(ch.title)}</h1>
   <div class="stat" data-in><strong>${esc(ch.stat)}</strong><span>${esc(ch.statLabel)}</span>${ch.statTag ? `<em>${esc(ch.statTag)}</em>` : ""}</div>
   <p class="text" data-in>${esc(ch.text)}</p>`;
+const boardHtml = (ch) => `<p class="part" data-in>${esc(ch.part)}</p><div class="phead" data-in><p class="pill">${esc(ch.board.pill)}</p></div>
+  <h1 class="btitle" data-in>${esc(ch.title)}</h1>
+  <div class="board" style="grid-template-columns:${ch.board.cols || "1fr 1fr"}">${ch.board.panels.map((p) => `<section class="panel" data-in>
+    <h3>${esc(p.title)}</h3>${CHARTS[p.chart]()}<ul>${p.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></section>`).join("")}</div>`;
+// SVG charts drawn from the notebook's numbers (story.json) and, for shapes only, from npm run songs (charts.json)
+let CH = null;
+const svgBars = (items, max, w = 520, h = 210) => { // items: { v, top, bot, sub }
+  const bw = (w - 40) / items.length;
+  return `<svg class="chartsvg" viewBox="0 0 ${w} ${h + 40}">${[0, 0.25, 0.5, 0.75, 1].map((f) => `<line x1="34" x2="${w}" y1="${h - f * (h - 24)}" y2="${h - f * (h - 24)}" class="grid"/><text x="28" y="${h - f * (h - 24) + 3}" class="ax" text-anchor="end">${Math.round(f * max)}</text>`).join("")}
+    ${items.map((b, k) => { const x = 40 + k * bw + bw * 0.14, bh = (b.v / max) * (h - 24), y = h - bh;
+      return `<rect class="bar" x="${x}" y="${y}" width="${bw * 0.72}" height="${bh}" rx="3"/><text x="${x + bw * 0.36}" y="${y - 6}" class="val" text-anchor="middle">${esc(b.top)}</text>
+        <text x="${x + bw * 0.36}" y="${h + 16}" class="ax" text-anchor="middle">${esc(b.bot)}</text>${b.sub ? `<text x="${x + bw * 0.36}" y="${h + 31}" class="ax dim" text-anchor="middle">${esc(b.sub)}</text>` : ""}`; }).join("")}</svg>`;
+};
+const CHARTS = {
+  ageBars: () => svgBars(story.ageBins.map((b) => ({ v: b.mean, top: b.mean.toFixed(1), bot: b.label })), 60) + `<p class="axis-note">Song age in years</p>`,
+  plBars: () => svgBars(story.playlists.map((p) => ({ v: p.mean, top: p.mean.toFixed(1), bot: p.label, sub: p.n.toLocaleString("en-US") + " songs" })), 100) + `<p class="axis-note">Number of playlists the song is in</p>`,
+  genreBox: () => { // seaborn-style box plot: box = middle 50%, line = median, whiskers = 1.5 × IQR
+    const w = 520, h = 210, y = (v) => h - (v / 100) * (h - 24), bw = (w - 40) / CH.box.length;
+    return `<svg class="chartsvg" viewBox="0 0 ${w} ${h + 40}">${[0, 20, 40, 60, 80, 100].map((v) => `<line x1="34" x2="${w}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="28" y="${y(v) + 3}" class="ax" text-anchor="end">${v}</text>`).join("")}
+      ${CH.box.map((b, k) => { const cx = 40 + k * bw + bw / 2, g = story.genres[k];
+        return `<line class="whisk" x1="${cx}" x2="${cx}" y1="${y(b.hi)}" y2="${y(b.lo)}"/><line class="whisk" x1="${cx - 12}" x2="${cx + 12}" y1="${y(b.hi)}" y2="${y(b.hi)}"/><line class="whisk" x1="${cx - 12}" x2="${cx + 12}" y1="${y(b.lo)}" y2="${y(b.lo)}"/>
+          <rect class="box" x="${cx - bw * 0.32}" y="${y(b.q3)}" width="${bw * 0.64}" height="${y(b.q1) - y(b.q3)}" rx="2"/><line class="med" x1="${cx - bw * 0.32}" x2="${cx + bw * 0.32}" y1="${y(b.med)}" y2="${y(b.med)}"/>
+          <text x="${cx}" y="${y(b.med) - 5}" class="val" text-anchor="middle">${g.median}</text><text x="${cx}" y="${h + 16}" class="ax" text-anchor="middle">${esc(g.label)}</text>`; }).join("")}</svg><p class="axis-note">Popularity by main genre · line = median</p>`;
+  },
+  corr: () => { // heatmap of the notebook's cell 47 columns; the exact values for popularity are listed beside it
+    const n = CH.cols.length, c = 17, L = 86, T = 4, col = (r) => r >= 0 ? `rgba(239,68,68,${Math.min(1, Math.abs(r)) * 0.9 + 0.06})` : `rgba(56,189,248,${Math.min(1, Math.abs(r)) * 0.9 + 0.06})`;
+    const short = { duration_ms: "duration", song_age_years: "song age", playlist_count: "playlists", track_popularity: "popularity", instrumentalness: "instrumental." };
+    const name = (k) => short[k] || k, last = n - 1;
+    const heat = `<svg class="chartsvg heat" viewBox="0 0 ${L + n * c + 4} ${T + n * c + 66}">${CH.corr.map((row, a) => row.map((r, b) => `<rect x="${L + b * c}" y="${T + a * c}" width="${c - 1}" height="${c - 1}" fill="${col(r)}"/>`).join("") +
+      `<text x="${L - 5}" y="${T + a * c + 12}" class="ax${a === last ? " hl" : ""}" text-anchor="end">${esc(name(CH.cols[a]))}</text>`).join("")}
+      <rect x="${L - 1}" y="${T + last * c - 1}" width="${n * c + 1}" height="${c + 1}" class="rowhl"/>
+      ${CH.cols.map((k, b) => `<text transform="translate(${L + b * c + 11},${T + n * c + 5}) rotate(-60)" class="ax${b === last ? " hl" : ""}" text-anchor="end">${esc(name(k))}</text>`).join("")}</svg>`;
+    const pc = story.popCorr, mx = 0.3;
+    const list = `<ul class="corrlist">${pc.map((p) => `<li class="${p.r >= 0.2 ? "lead" : ""}"><span>${esc(p.label)}</span><i><b style="${p.r < 0 ? "right:50%" : "left:50%"};width:${(Math.abs(p.r) / mx) * 50}%"></b></i><em>${p.r > 0 ? "+" : p.r < 0 ? "−" : ""}${Math.abs(p.r).toFixed(3)}</em></li>`).join("")}</ul>`;
+    return `<div class="corrwrap">${heat}<div><p class="axis-note">Correlation with popularity</p>${list}</div></div><p class="axis-note">Red = rise together · blue = one rises, the other falls · outlined row = popularity</p>`;
+  },
+};
 function cardHtml(ch) {
   const c = ch.card;
   const bars = (items, max, cls = "") => `<div class="chart ${cls}" data-in>${items.map((b) =>
     `<div class="b${b.c ? " " + b.c : ""}" style="height:${(b.v / max) * 100}%"><span>${esc(b.top)}</span><i>${esc(b.bot)}</i></div>`).join("")}</div>`;
   let viz;
-  if (c.kind === "genres") viz = bars(story.genres.map((g) => ({ v: g.median, top: g.median, bot: g.label })), 60, "age");
+  if (c.kind === "questions") viz = `<ol class="qs" data-in>${c.rows.map((r) => `<li><b>${esc(r.k)}</b><span>${esc(r.v)}</span></li>`).join("")}</ol>`;
+  else if (c.kind === "genres") viz = bars(story.genres.map((g) => ({ v: g.median, top: g.median, bot: g.label })), 60, "age");
   else if (c.kind === "kv") viz = `<ul class="kv" data-in>${c.rows.map((r) => `<li><span>${esc(r.k)}</span><b>${esc(r.v)}</b></li>`).join("")}</ul>`;
   else if (c.kind === "playlists") viz = bars(story.playlists.map((p) => ({ v: p.mean, top: p.mean.toFixed(1), bot: p.label })), 100, "age");
   else if (c.kind === "models") viz = bars(story.models.map((m) => ({ v: m.r2 * 100, top: `${(m.r2 * 100).toFixed(1)}%`, bot: m.label })), 30);
@@ -1038,6 +1065,7 @@ async function main() {
   ALLSTEPS = story.chapters.flatMap((c) => (c.beats || []).flatMap((b) => b.steps));
   if (ALLSTEPS.length) setupCut(ALLSTEPS);
   setupDots(await (await fetch("src/content/songs.json", { cache: "no-cache" })).json());
+  CH = await (await fetch("src/content/charts.json", { cache: "no-cache" })).json();
   setupDisc(await new GLTFLoader().loadAsync("public/disc.glb?v=4") /* bump v after npm run disc, or browsers keep the cached record */);
 
   $(".cols").innerHTML = Array.from({ length: 12 }, (_, i) => `<span data-n="${String(i + 1).padStart(2, "0")}"></span>`).join("");
@@ -1102,7 +1130,8 @@ async function main() {
       gsap.from("#left .hero-sub span", { opacity: 0, y: 14, filter: "blur(8px)", duration: 0.9 * T, stagger: 0.14, ease: "power3.out", delay: 0.75 * T });
       gsap.from("#left .members li", { opacity: 0, y: 18, duration: 0.9 * T, stagger: 0.1, ease: "power3.out", delay: 1.1 * T });
     });
-    else swapIn($("#left"), leftHtml(ch, beat));
+    else swapIn($("#left"), leftHtml(ch, beat), () => $("#left .board") && gsap.from("#left .bar", { scaleY: 0, transformOrigin: "50% 100%", duration: 0.9 * T, stagger: 0.04, delay: 0.25 * T, ease: "power3.out" }));
+    document.body.classList.toggle("boardview", !!ch.board);
     $("#card").classList.toggle("beatcard", !!ch.beats);
     swapIn($("#card"), ch.card ? cardHtml(ch) : ch.beats ? beatCardHtml(flat(ch)[beat].b, flat(ch)[beat].i) : "", () => $("#card .chart") && gsap.from("#card .chart .b", { scaleY: 0, duration: 0.9 * T, stagger: 0.05, delay: 0.2 * T, ease: "power3.out" }));
     setCallouts(ch);

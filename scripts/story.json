@@ -48,6 +48,32 @@
       "callouts": []
     },
     {
+      "id": "context",
+      "tab": "Context",
+      "part": "Context · where the idea came from",
+      "title": "Why this project?",
+      "stat": "Which songs to promote?",
+      "statLabel": "The record label's question // limited budget",
+      "text": "A record label has limited money to promote songs, and these decisions are often based on gut feeling. Spotify already gives every song a popularity score from 0 to 100. That gave us the idea: if we knew which song characteristics go together with that score, a label could decide better which songs to promote and where to spend its budget. This leads to two questions.",
+      "card": {
+        "kind": "questions",
+        "value": "Our two questions",
+        "label": "What we want to find out",
+        "rows": [
+          {
+            "k": "How much of a song's popularity can these factors explain?",
+            "v": "Answered in Part 3 · popularity 0–100"
+          },
+          {
+            "k": "Which factors matter most for a song to be a hit?",
+            "v": "Answered in Part 4 · hit = popularity ≥ 60"
+          }
+        ],
+        "foot": "On the record: the songs // green = hits"
+      },
+      "callouts": []
+    },
+    {
       "id": "raw",
       "tab": "Data preparation",
       "part": "Part 1 · Srujana",
@@ -91,7 +117,7 @@
               "title": "Drop Missing Metadata"
             },
             {
-              "head": "First look",
+              "head": "First look at popularity",
               "text": "Per row, popularity averages 42.5 (median 45) and 8.2% of rows sit at 0. 90% of songs (25,535) are in only 1 playlist: each ring of the staircase holds the songs found in that many playlists.",
               "reach": [
                 25535,
@@ -346,65 +372,6 @@
       "id": "p1age",
       "part": "Part 1 · Srujana · 3 / 5",
       "title": "Genre and song age",
-      "stat": "47 → 31 → 43",
-      "statLabel": "Average popularity // songs 0–1, 5–10 and 30+ years old",
-      "text": "Pop is the most popular genre (median 49), EDM the least (33), but every genre has songs from 0 to very high: genre shifts the chances, it does not decide alone. Genre counts are similar (about 4,200–5,300 songs), so the comparison is fair. Song age draws a U: the newest songs are most popular (47.2), the lowest at 5–10 years (31.4), up again for 30+ (43.2), because old songs still in playlists are classics. Few songs per year before 1990, so single early years can't be compared.",
-      "card": {
-        "kind": "genres",
-        "value": "49 vs 33",
-        "label": "Median popularity by main genre // pop vs EDM",
-        "foot": "Dots = songs, height = popularity // strips = song age in years · tick = average"
-      },
-      "callouts": [
-        {
-          "at": "a0",
-          "side": 0,
-          "dy": 12,
-          "text": "0–1"
-        },
-        {
-          "at": "a1",
-          "side": 0,
-          "dy": 28,
-          "text": "1–2"
-        },
-        {
-          "at": "a2",
-          "side": 0,
-          "dy": 12,
-          "text": "2–3"
-        },
-        {
-          "at": "a3",
-          "side": 0,
-          "dy": 28,
-          "text": "3–5"
-        },
-        {
-          "at": "a4",
-          "side": 0,
-          "dy": 12,
-          "text": "5–10"
-        },
-        {
-          "at": "a5",
-          "side": 0,
-          "dy": 28,
-          "text": "10–20"
-        },
-        {
-          "at": "a6",
-          "side": 0,
-          "dy": 12,
-          "text": "20–30"
-        },
-        {
-          "at": "a7",
-          "side": 0,
-          "dy": 28,
-          "text": "30+"
-        }
-      ],
       "drawer": {
         "title": "Code drawer // genre and song age",
         "sub": "Part 1 · Srujana · pandas, seaborn",
@@ -461,65 +428,37 @@
             ]
           }
         ]
-      }
+      },
+      "board": {
+        "pill": "Steps 7a, 7b",
+        "cols": "1fr 1fr",
+        "panels": [
+          {
+            "chart": "genreBox",
+            "title": "Popularity by main genre",
+            "bullets": [
+              "Pop is the most popular genre (median 49), EDM the least (33).",
+              "Every genre has songs from 0 to very high: genre shifts the chances but doesn't decide alone.",
+              "Genre counts are similar (about 4,200–5,300 songs), so the comparison is fair."
+            ]
+          },
+          {
+            "chart": "ageBars",
+            "title": "Average popularity by song age: the U-shape",
+            "bullets": [
+              "Newest songs are most popular (47.2), lowest at 5–10 years (31.4), up again for 30+ (43.2).",
+              "Old songs are mostly classics still in playlists: classics stay popular.",
+              "Few songs per year before 1990, so single early years can't be compared."
+            ]
+          }
+        ]
+      },
+      "callouts": []
     },
     {
       "id": "p1look",
       "part": "Part 1 · Srujana · 4 / 5",
       "title": "Playlists and sound features",
-      "stat": "37.1 → 78.6",
-      "statLabel": "Average popularity // songs in 1 vs 4+ playlists",
-      "text": "More playlists, more popular: 37.1 for songs in 1 playlist up to 78.6 for 4 or more. The clearest pattern of all, but it works both ways: we can't say which causes the other. All audio features are weak (−0.14 to +0.09); playlist count is the strongest at +0.29. Song age shows −0.05 because correlation misses the U-shape. Key and mode are left out: they are categories. No single feature explains popularity: they must be combined.",
-      "card": {
-        "kind": "kv",
-        "value": "+0.29",
-        "label": "Correlation with popularity // playlist count, the strongest",
-        "rows": [
-          {
-            "k": "Playlist count",
-            "v": "+0.29"
-          },
-          {
-            "k": "Audio features",
-            "v": "−0.14 to +0.09"
-          },
-          {
-            "k": "Song age",
-            "v": "−0.05"
-          },
-          {
-            "k": "Key, mode",
-            "v": "left out"
-          }
-        ],
-        "foot": "Strips = songs in 1, 2, 3, 4+ playlists // white tick = average popularity"
-      },
-      "callouts": [
-        {
-          "at": "a0",
-          "side": 0,
-          "text": "1 playlist",
-          "dy": 12
-        },
-        {
-          "at": "a1",
-          "side": 0,
-          "text": "2",
-          "dy": 12
-        },
-        {
-          "at": "a2",
-          "side": 0,
-          "text": "3",
-          "dy": 12
-        },
-        {
-          "at": "a3",
-          "side": 0,
-          "text": "4+",
-          "dy": 12
-        }
-      ],
       "drawer": {
         "title": "Code drawer // what goes with popularity",
         "sub": "Part 1 · Srujana · pandas",
@@ -576,7 +515,31 @@
             ]
           }
         ]
-      }
+      },
+      "board": {
+        "pill": "Steps 7c, 7d",
+        "cols": "minmax(0, 0.8fr) minmax(0, 1.2fr)",
+        "panels": [
+          {
+            "chart": "plBars",
+            "title": "Average popularity by number of playlists",
+            "bullets": [
+              "More playlists, more popular: 37.1 for 1 playlist up to 78.6 for 4 or more.",
+              "The clearest pattern of all, but it works both ways: we can't say which causes the other."
+            ]
+          },
+          {
+            "chart": "corr",
+            "title": "Correlation between features and popularity",
+            "bullets": [
+              "All audio features are weak, between −0.14 and +0.09; playlist count is the strongest: +0.29.",
+              "Song age shows −0.05: correlation misses the U-shape. Key and mode are left out: they are categories.",
+              "No single feature explains popularity: they must be combined."
+            ]
+          }
+        ]
+      },
+      "callouts": []
     },
     {
       "id": "p1ready",
@@ -2449,6 +2412,56 @@
       "label": "EDM",
       "median": 33,
       "n": 4944
+    }
+  ],
+  "popCorr": [
+    {
+      "label": "playlists",
+      "r": 0.292
+    },
+    {
+      "label": "acousticness",
+      "r": 0.092
+    },
+    {
+      "label": "danceability",
+      "r": 0.046
+    },
+    {
+      "label": "loudness",
+      "r": 0.037
+    },
+    {
+      "label": "valence",
+      "r": 0.022
+    },
+    {
+      "label": "speechiness",
+      "r": 0.005
+    },
+    {
+      "label": "tempo",
+      "r": 0.004
+    },
+    {
+      "label": "song age",
+      "r": -0.047
+    },
+    {
+      "label": "liveness",
+      "r": -0.053
+    },
+    {
+      "label": "energy",
+      "r": -0.104
+    },
+    {
+      "label": "instrumentalness",
+      "r": -0.125
+    },
+    {
+      "label": "duration",
+      "r": -0.14
     }
   ]
 }

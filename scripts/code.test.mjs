@@ -58,6 +58,8 @@ test("every number shown on the page comes from the notebook", () => {
     for (const b of (ch.beats || []).flatMap((x) => x.steps)) shown.push([`${ch.id} / ${b.head}`, [b.title, b.head, b.text, b.tag, b.mark, b.card.kicker, b.card.value, b.card.note, b.card.badge, ...(b.card.pills || []).map((p) => p.text), ...(b.card.rows || []).map((r) => r.text), ...(b.versions || []), ...(b.split || []), ...(b.reach || []), b.kept, b.legend, b.lock, b.shield]]);
     for (const s of d.steps) shown.push([`${ch.id} / ${s.title}`, [s.title, s.text, s.meter, ...s.chips.flatMap((c) => [c.label, c.value])]]);
   }
+  for (const ch of story.chapters) for (const p of ch.board?.panels || []) shown.push([`${ch.id} / ${p.title}`, [ch.board.pill, p.title, ...p.bullets]]);
+  shown.push(["popCorr", story.popCorr.flatMap((p) => [p.label, p.r])]);
   shown.push(["ageBins", story.ageBins.flatMap((b) => [b.label, b.mean, b.n])]);
   shown.push(["genres", story.genres.flatMap((g) => [g.label, g.median, g.n])]);
   shown.push(["popularity", [story.popularity.mean, story.popularity.median]]);

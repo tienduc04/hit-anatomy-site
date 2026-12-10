@@ -242,3 +242,43 @@ kbd { font: .68rem var(--mono); padding: .15em .45em; border-radius: 5px; border
   .callouts, .leaders { display: none; }
   .handcam { bottom: 76px; width: 160px; }
 }
+
+/* Chart boards (Part 1 slides 3-4): laid out like Srujana's PDF page, title on top, two chart panels with their bullets */
+.left:has(.board) { width: auto; right: var(--margin); }
+.left:has(.board) .btitle { font-size: clamp(1.9rem, 2.8vw, 2.9rem); margin: 0 0 1.1rem; }
+.left:has(.board) .phead { margin-bottom: .7rem; }
+.board { display: grid; gap: 22px; }
+.panel { border: 1px solid rgba(238, 240, 236, 0.1); border-radius: 12px; padding: 16px 20px 14px; background: rgba(12, 14, 17, 0.72); backdrop-filter: blur(18px); text-shadow: none; min-width: 0; }
+.panel h3 { margin: 0 0 .4rem; font: 600 .74rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: #f8fafc; }
+.panel ul { margin: .5rem 0 0; padding-left: 1.1em; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+.panel li + li { margin-top: .25rem; }
+.chartsvg { display: block; width: 100%; height: auto; max-height: 31vh; overflow: visible; }
+.chartsvg .grid { stroke: rgba(238, 240, 236, 0.08); }
+.chartsvg .ax { font: 10px var(--mono); fill: rgba(238, 240, 236, 0.55); }
+.chartsvg .ax.dim { font-size: 9px; fill: rgba(238, 240, 236, 0.35); }
+.chartsvg .ax.hl { fill: var(--em); }
+.chartsvg .val { font: 600 11px var(--mono); fill: #f8fafc; }
+.chartsvg .bar { fill: var(--em); filter: drop-shadow(0 0 6px rgba(29, 185, 84, .45)); }
+.chartsvg .box { fill: rgba(29, 185, 84, 0.22); stroke: var(--em); stroke-width: 1.2; }
+.chartsvg .med { stroke: #f8fafc; stroke-width: 2; }
+.chartsvg .whisk { stroke: rgba(238, 240, 236, 0.45); }
+.chartsvg .rowhl { fill: none; stroke: var(--em); stroke-width: 1.5; }
+.axis-note { margin: .2rem 0 0; font: .64rem var(--mono); letter-spacing: .04em; text-transform: uppercase; color: rgba(238, 240, 236, 0.45); }
+.corrwrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: center; }
+.heat { max-height: 30vh; }
+.corrlist { list-style: none; margin: .3rem 0 0 !important; padding: 0 !important; display: grid; gap: 2px; }
+.corrlist li { display: grid; grid-template-columns: 7.5em 1fr 3.6em; align-items: center; gap: 8px; font: .66rem var(--mono); color: var(--muted); margin: 0 !important; }
+.corrlist li.lead { color: var(--em); }
+.corrlist i { position: relative; height: 7px; background: rgba(238, 240, 236, 0.05); }
+.corrlist i::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: rgba(238, 240, 236, 0.3); }
+.corrlist b { position: absolute; top: 0; bottom: 0; background: #ef4444; }
+.corrlist li b[style*="right"] { background: #38bdf8; }
+.corrlist li.lead b { background: var(--em); }
+.corrlist em { font-style: normal; text-align: right; }
+/* context slide: the two questions */
+.qs { list-style: none; counter-reset: q; margin: .2rem 0 1rem; padding: 0; display: grid; gap: .9rem; text-align: left; }
+.qs li { counter-increment: q; position: relative; padding-left: 2.4em; }
+.qs li::before { content: counter(q); position: absolute; left: 0; top: 0; width: 1.7em; height: 1.7em; border-radius: 50%; display: grid; place-items: center; background: var(--em); color: #04170b; font: 700 .85rem var(--mono); }
+.qs b { display: block; font: 600 1rem/1.35 var(--sans); color: #f8fafc; }
+.qs span { display: block; margin-top: .25rem; font: .68rem var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--em); }
+.boardview .card { opacity: 0; pointer-events: none; } /* boards carry their own charts */
