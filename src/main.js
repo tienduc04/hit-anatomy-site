@@ -938,7 +938,7 @@ function codeHtml(snip, files) {
 }
 // cover page: title words and sub line get their own blur-in (React Bits "blur text" style), see go()
 const heroHtml = (ch) => `<h1 class="hero-title">${ch.title.split(" ").map((w) => `<span class="w" data-in="own">${esc(w)}</span>`).join(" ")}</h1>
-  <p class="hero-sub">${ch.sub.split("·").map((x) => `<span data-in="own">${esc(x.trim())}</span>`).join("<i>·</i>")}</p>
+  ${ch.sub ? `<p class="hero-sub">${ch.sub.split("·").map((x) => `<span data-in="own">${esc(x.trim())}</span>`).join("<i>·</i>")}</p>` : ""}
   <ul class="members">${ch.members.map((m) => `<li data-in="own"><b>${esc(m.name)}</b><span>${esc(m.part)}</span></li>`).join("")}</ul>`;
 // beat 1.1 left column: green pill + big step title, then the 5 steps as a dot timeline
 const pad2 = (n) => String(n).padStart(2, "0");
@@ -1124,8 +1124,8 @@ async function main() {
     if (!lay || lay === "record") gsap.to(S, { dots: 0, delay: lay ? 1.0 * T : 0, duration: (lay ? 1.0 : 0.8) * T, overwrite: "auto" }); // the end: the songs settle on the record, then fade
     gsap.to(S, { plane, delay: plane ? 1.4 * T : 0, duration: 0.8 * T, overwrite: "auto" }); // the threshold lands after the dots
     for (const g in GUIDES) { const v = rest["g_" + g] || 0; gsap.to(S, { ["g_" + g]: v, delay: v ? (GDELAY[g] ?? 0.9) * T : 0, duration: 0.8 * T, overwrite: "auto" }); }
-    document.body.classList.toggle("hero", !!ch.sub);
-    if (ch.sub) swapIn($("#left"), heroHtml(ch), () => {
+    document.body.classList.toggle("hero", !!ch.members);
+    if (ch.members) swapIn($("#left"), heroHtml(ch), () => {
       gsap.from("#left .w", { opacity: 0, yPercent: 70, filter: "blur(16px)", duration: 1.3 * T, stagger: 0.08, ease: "expo.out", delay: 0.15 * T });
       gsap.from("#left .hero-sub span", { opacity: 0, y: 14, filter: "blur(8px)", duration: 0.9 * T, stagger: 0.14, ease: "power3.out", delay: 0.75 * T });
       gsap.from("#left .members li", { opacity: 0, y: 18, duration: 0.9 * T, stagger: 0.1, ease: "power3.out", delay: 1.1 * T });
