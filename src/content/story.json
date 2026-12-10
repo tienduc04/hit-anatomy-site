@@ -1895,7 +1895,7 @@
     {
       "id": "hits",
       "tab": "Hits",
-      "part": "Part 4 · Joschka · 1 / 5",
+      "part": "Part 4 · Joschka · 1 / 6",
       "title": "Goal: a model that spots hits",
       "stat": "Hit = popularity ≥ 60",
       "statLabel": "22.6% of songs // ≥ 70: only 9.3%, too rare",
@@ -2010,7 +2010,7 @@
     },
     {
       "id": "hitModels",
-      "part": "Part 4 · Joschka · 2 / 5",
+      "part": "Part 4 · Joschka · 2 / 6",
       "title": "Train the models and compare",
       "stat": "XGBoost 0.8157",
       "statLabel": "Best ROC-AUC // 5-fold GroupKFold CV",
@@ -2105,7 +2105,7 @@
     },
     {
       "id": "hitTuned",
-      "part": "Part 4 · Joschka · 3 / 5",
+      "part": "Part 4 · Joschka · 3 / 6",
       "title": "Adjust the model",
       "stat": "31.91% → 63.84%",
       "statLabel": "Hits found (recall) // before → after, 5-fold CV",
@@ -2183,7 +2183,7 @@
     },
     {
       "id": "p4test",
-      "part": "Part 4 · Joschka · 4 / 5",
+      "part": "Part 4 · Joschka · 4 / 6",
       "title": "Use the model on the test set",
       "stat": "63.80%",
       "statLabel": "of test hits found // threshold 0.5466",
@@ -2285,7 +2285,7 @@
     },
     {
       "id": "p4use",
-      "part": "Part 4 · Joschka · 5 / 5",
+      "part": "Part 4 · Joschka · 5 / 6",
       "title": "Business relevance",
       "stat": "51.83%",
       "statLabel": "of flagged songs are hits // vs 22.80% by chance",
@@ -2319,6 +2319,49 @@
           }
         ],
         "foot": "On the record: green = flagged hits · light grey = flagged, not a hit"
+      },
+      "callouts": []
+    },
+    {
+      "id": "factors",
+      "part": "Part 4 · Joschka · 6 / 6",
+      "title": "Which factors matter most for a hit?",
+      "stat": "Subgenre",
+      "statLabel": "By far the most important // permutation importance, test songs",
+      "text": [
+        "Permutation importance on the unseen test songs: shuffle one factor and see how much the model's ROC-AUC drops.",
+        "Subgenre is by far the most important, then song age and genre.",
+        "Instrumentalness and loudness are the only sound features that matter a little.",
+        "Other sound features hardly matter; key and mode not at all.",
+        "Takeaway: what kind of music a song is and how old it is matter much more than how it sounds."
+      ],
+      "card": {
+        "kind": "questions",
+        "value": "What matters",
+        "label": "Biggest drop in ROC-AUC first",
+        "rows": [
+          {
+            "k": "Subgenre",
+            "v": "by far the most important"
+          },
+          {
+            "k": "Song age",
+            "v": "what kind of music, how old"
+          },
+          {
+            "k": "Genre",
+            "v": "what kind of music"
+          },
+          {
+            "k": "Instrumentalness, loudness",
+            "v": "the only sound features that matter a little"
+          },
+          {
+            "k": "Other sound features",
+            "v": "hardly matter · key and mode not at all"
+          }
+        ],
+        "foot": "Shuffle a factor // the more the ROC-AUC drops, the more the model relied on it"
       },
       "callouts": []
     },

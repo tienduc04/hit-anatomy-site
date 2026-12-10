@@ -40,6 +40,7 @@ const POSES = Object.fromEntries(Object.entries({
   hitTuned:   { lay: "column", dist: 11.5, pitch: 0.12, yaw: 0.4, lookY: 0, shift: -0.02, bloom: 0.8, dsize: 0.085, plane: 1, cutY: 0.42 },
   p4test:     { lay: "matrixTest", dist: 9.6, pitch: 0, yaw: 0, lookY: 0.15, shift: 0.03, g_matrix: 1, dsize: 0.09 },
   p4use:      { lay: "screen", dist: 7, pitch: 0.9, yaw: 0, lookY: 0, shift: 0.04, rec: 1, bloom: 0.7, dsize: 0.05 },
+  factors:    { lay: "hitShell", dist: 12.5, pitch: 0.32, yaw: -0.35, lookY: 0, sphere: 1, bloom: 0.9 }, // back to the hit sphere: what makes the green dots green
   thanks:     { lay: "record", dist: 3.2, pitch: 1.42, yaw: 0, lookY: 0, shift: 0, hero: 1, rec: 1, bloom: 0.22 }, // the talk ends where it began
 }).map(([k, p]) => [k, { ...D0, ...p }]));
 // beats 1.1–1.3 = one run of 11 states (BEAT[n]); the talk walks the steps without "skip" in story.json (4 of 11). scan = laser lifts the 5 empty rows, expo = exposure staircase (songs per playlist count),
