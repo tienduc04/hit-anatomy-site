@@ -289,8 +289,8 @@
             "text": "Each row is one song inside one playlist, so popular songs appear more than once.",
             "code": [
               {
-                "file": "src/content/code/cell-03.py",
-                "cellIndex": 3,
+                "file": "src/content/code/cell-04.py",
+                "cellIndex": 4,
                 "active": [
                   2,
                   5
@@ -314,8 +314,8 @@
             "text": "Only track name, artist and album name have gaps, all in the same few rows.",
             "code": [
               {
-                "file": "src/content/code/cell-06.py",
-                "cellIndex": 6,
+                "file": "src/content/code/cell-07.py",
+                "cellIndex": 7,
                 "active": [
                   2,
                   4
@@ -339,8 +339,8 @@
             "text": "Repeats of a track_id collapse into one row with its playlist count, main genre and genre dummies.",
             "code": [
               {
-                "file": "src/content/code/cell-15.py",
-                "cellIndex": 15,
+                "file": "src/content/code/cell-16.py",
+                "cellIndex": 16,
                 "active": [
                   23,
                   28
@@ -364,8 +364,8 @@
             "text": "One track with tempo 0 that lasts 4,000 ms is removed. Songs with popularity 0 stay.",
             "code": [
               {
-                "file": "src/content/code/cell-25.py",
-                "cellIndex": 25,
+                "file": "src/content/code/cell-26.py",
+                "cellIndex": 26,
                 "active": [
                   2,
                   5
@@ -389,8 +389,8 @@
             "text": "Year-only dates become 1 July, year-and-month dates the 15th. Age runs to the snapshot day, 29 January 2020.",
             "code": [
               {
-                "file": "src/content/code/cell-34.py",
-                "cellIndex": 34,
+                "file": "src/content/code/cell-35.py",
+                "cellIndex": 35,
                 "active": [
                   11,
                   16
@@ -426,8 +426,8 @@
             "text": "A box plot per main genre, sorted by median; then median, mean and number of songs per genre.",
             "code": [
               {
-                "file": "src/content/code/cell-38.py",
-                "cellIndex": 38,
+                "file": "src/content/code/cell-39.py",
+                "cellIndex": 39,
                 "active": [
                   12,
                   14
@@ -454,8 +454,8 @@
             "text": "Correlation with age is almost 0 (−0.05), but age groups show a clear U.",
             "code": [
               {
-                "file": "src/content/code/cell-48.py",
-                "cellIndex": 48,
+                "file": "src/content/code/cell-49.py",
+                "cellIndex": 49,
                 "active": [
                   2,
                   5
@@ -519,8 +519,8 @@
             "text": "4 or more playlists are grouped, because there are very few.",
             "code": [
               {
-                "file": "src/content/code/cell-44.py",
-                "cellIndex": 44,
+                "file": "src/content/code/cell-45.py",
+                "cellIndex": 45,
                 "active": [
                   2,
                   4
@@ -547,8 +547,8 @@
             "text": "Pearson correlation of each number column with popularity; key and mode are left out because they are categories.",
             "code": [
               {
-                "file": "src/content/code/cell-47.py",
-                "cellIndex": 47,
+                "file": "src/content/code/cell-48.py",
+                "cellIndex": 48,
                 "active": [
                   11,
                   11
@@ -730,16 +730,16 @@
             "text": "A hit is popularity of at least 60, or the stricter 70. Versions of one song share a song group.",
             "code": [
               {
-                "file": "src/content/code/cell-51.py",
-                "cellIndex": 51,
+                "file": "src/content/code/cell-52.py",
+                "cellIndex": 52,
                 "active": [
                   2,
                   3
                 ]
               },
               {
-                "file": "src/content/code/cell-54.py",
-                "cellIndex": 54,
+                "file": "src/content/code/cell-55.py",
+                "cellIndex": 55,
                 "active": [
                   2,
                   5
@@ -767,16 +767,16 @@
             "text": "Songs are split by song group, so no version of a test song is seen in training.",
             "code": [
               {
-                "file": "src/content/code/cell-57.py",
-                "cellIndex": 57,
+                "file": "src/content/code/cell-58.py",
+                "cellIndex": 58,
                 "active": [
                   4,
                   7
                 ]
               },
               {
-                "file": "src/content/code/cell-59.py",
-                "cellIndex": 59,
+                "file": "src/content/code/cell-60.py",
+                "cellIndex": 60,
                 "active": [
                   8,
                   9
@@ -849,8 +849,8 @@
             "text": "Length, key, mode, genre, age and popularity are left out, so the groups are built from sound only.",
             "code": [
               {
-                "file": "src/content/code/cell-65.py",
-                "cellIndex": 65,
+                "file": "src/content/code/cell-67.py",
+                "cellIndex": 67,
                 "active": [
                   5,
                   6
@@ -869,8 +869,8 @@
             "text": "Inertia always drops as k grows; the elbow and the silhouette score show where more groups stop paying off.",
             "code": [
               {
-                "file": "src/content/code/cell-67.py",
-                "cellIndex": 67,
+                "file": "src/content/code/cell-69.py",
+                "cellIndex": 69,
                 "active": [
                   5,
                   8
@@ -897,8 +897,8 @@
             "text": "Elbow and silhouette both point to k = 6; every song gets the nearest group centre.",
             "code": [
               {
-                "file": "src/content/code/cell-70.py",
-                "cellIndex": 70,
+                "file": "src/content/code/cell-72.py",
+                "cellIndex": 72,
                 "active": [
                   2,
                   3
@@ -985,8 +985,8 @@
             "text": "The share of hit60 songs inside each sound type.",
             "code": [
               {
-                "file": "src/content/code/cell-81.py",
-                "cellIndex": 81,
+                "file": "src/content/code/cell-83.py",
+                "cellIndex": 83,
                 "active": [
                   9,
                   9
@@ -1054,8 +1054,8 @@
             "text": "Kruskal-Wallis compares the groups without assuming normal data.",
             "code": [
               {
-                "file": "src/content/code/cell-81.py",
-                "cellIndex": 81,
+                "file": "src/content/code/cell-83.py",
+                "cellIndex": 83,
                 "active": [
                   17,
                   19
@@ -1078,8 +1078,8 @@
             "text": "The differences are significant with 28,351 songs, but small.",
             "code": [
               {
-                "file": "src/content/code/cell-81.py",
-                "cellIndex": 81,
+                "file": "src/content/code/cell-83.py",
+                "cellIndex": 83,
                 "active": [
                   22,
                   24
@@ -1155,8 +1155,8 @@
             "text": "Years before 1990 are pooled: each has only a few songs.",
             "code": [
               {
-                "file": "src/content/code/cell-84.py",
-                "cellIndex": 84,
+                "file": "src/content/code/cell-86.py",
+                "cellIndex": 86,
                 "active": [
                   1,
                   3
@@ -1179,8 +1179,8 @@
             "text": "Songs from the 2000s are the least popular in all six groups.",
             "code": [
               {
-                "file": "src/content/code/cell-88.py",
-                "cellIndex": 88,
+                "file": "src/content/code/cell-90.py",
+                "cellIndex": 90,
                 "active": [
                   2,
                   3
@@ -1353,8 +1353,8 @@
             "text": "If a check fails, the notebook stops with a clear message instead of giving wrong results later.",
             "code": [
               {
-                "file": "src/content/code/cell-97.py",
-                "cellIndex": 97,
+                "file": "src/content/code/cell-99.py",
+                "cellIndex": 99,
                 "active": [
                   5,
                   8
@@ -1381,8 +1381,8 @@
             "text": "A Pipeline scales inside each fold; GroupKFold keeps versions of a song together.",
             "code": [
               {
-                "file": "src/content/code/cell-104.py",
-                "cellIndex": 104,
+                "file": "src/content/code/cell-106.py",
+                "cellIndex": 106,
                 "active": [
                   29,
                   32
@@ -1462,8 +1462,8 @@
             "text": "The mean model sets the lowest bar; straight-line models need scaled inputs.",
             "code": [
               {
-                "file": "src/content/code/cell-104.py",
-                "cellIndex": 104,
+                "file": "src/content/code/cell-106.py",
+                "cellIndex": 106,
                 "active": [
                   20,
                   25
@@ -1490,8 +1490,8 @@
             "text": "Every model is scored with 5-fold GroupKFold, so versions of one song never sit in two folds. Scaling is learned inside each fold.",
             "code": [
               {
-                "file": "src/content/code/cell-117.py",
-                "cellIndex": 117,
+                "file": "src/content/code/cell-119.py",
+                "cellIndex": 119,
                 "active": [
                   30,
                   33
@@ -1590,8 +1590,8 @@
             "text": "Train and CV R² for six depths of the random forest.",
             "code": [
               {
-                "file": "src/content/code/cell-114.py",
-                "cellIndex": 114,
+                "file": "src/content/code/cell-116.py",
+                "cellIndex": 116,
                 "active": [
                   4,
                   9
@@ -1675,8 +1675,8 @@
             "text": "Each set adds one group of features. The stack shows the four that build on each other; audio + genre + age + playlists (0.244) is left out, because the best set has no playlist count.",
             "code": [
               {
-                "file": "src/content/code/cell-102.py",
-                "cellIndex": 102,
+                "file": "src/content/code/cell-104.py",
+                "cellIndex": 104,
                 "active": [
                   7,
                   12
@@ -1703,8 +1703,8 @@
             "text": "Rachel's 6 k-means clusters become six 0/1 columns and are added to two feature sets, scored exactly like Steps 5 and 6.",
             "code": [
               {
-                "file": "src/content/code/cell-123.py",
-                "cellIndex": 123,
+                "file": "src/content/code/cell-125.py",
+                "cellIndex": 125,
                 "active": [
                   12,
                   15
@@ -1797,8 +1797,8 @@
             "text": "\"drop\" removes the popularity-0 songs from the training data.",
             "code": [
               {
-                "file": "src/content/code/cell-117.py",
-                "cellIndex": 117,
+                "file": "src/content/code/cell-119.py",
+                "cellIndex": 119,
                 "active": [
                   16,
                   18
@@ -1866,8 +1866,8 @@
             "text": "The best combination is chosen by CV R², then scored once on the unseen test songs.",
             "code": [
               {
-                "file": "src/content/code/cell-120.py",
-                "cellIndex": 120,
+                "file": "src/content/code/cell-122.py",
+                "cellIndex": 122,
                 "active": [
                   24,
                   26
@@ -1902,6 +1902,7 @@
       "text": [
         "Part 4 turns popularity into a yes/no label.",
         "Joschka uses ≥ 60: 22.6% of songs are hits, enough to learn from; at ≥ 70 only 9.3% are.",
+        "Songs with popularity 0 stay in: the model must screen out every non-hit, and real catalogues have them too. Without them hit60 would be 24.93%.",
         "Features and song-group split are the same as in Part 3."
       ],
       "card": {
@@ -1922,8 +1923,8 @@
             "text": "Two thresholds: 60 gives more hits to learn from, 70 is closer to a real hit.",
             "code": [
               {
-                "file": "src/content/code/cell-51.py",
-                "cellIndex": 51,
+                "file": "src/content/code/cell-52.py",
+                "cellIndex": 52,
                 "active": [
                   2,
                   3
@@ -1946,8 +1947,8 @@
             "text": "Joschka counts both labels on the 28,351 songs before choosing one.",
             "code": [
               {
-                "file": "src/content/code/cell-129.py",
-                "cellIndex": 129,
+                "file": "src/content/code/cell-133.py",
+                "cellIndex": 133,
                 "active": [
                   9,
                   13
@@ -1964,6 +1965,30 @@
                 "value": "9.29%"
               }
             ]
+          },
+          {
+            "title": "Keep the popularity-0 songs",
+            "text": "Joschka checks the hit shares without the popularity-0 songs, then keeps them: dropping them would make the model look more optimistic.",
+            "code": [
+              {
+                "file": "src/content/code/cell-135.py",
+                "cellIndex": 135,
+                "active": [
+                  7,
+                  7
+                ]
+              }
+            ],
+            "chips": [
+              {
+                "label": "hit60 w/o 0",
+                "value": "24.93%"
+              },
+              {
+                "label": "hit70 w/o 0",
+                "value": "10.24%"
+              }
+            ]
           }
         ]
       }
@@ -1978,6 +2003,7 @@
         "Five classifiers, scored with 5-fold GroupKFold.",
         "A baseline that always says no hit is right 77.41% of the time, so accuracy says little.",
         "ROC-AUC measures how well a model ranks hits above non-hits: logistic regression 0.7881, one decision tree 0.7231, random forest 0.8057, XGBoost 0.8157.",
+        "XGBoost is chosen over logistic regression: slightly higher recall (31.91% vs 26.01%) for slightly lower precision (68.80% vs 72.99%).",
         "The column sorts songs by score; the plane is the default threshold."
       ],
       "card": {
@@ -2016,8 +2042,8 @@
             "text": "Same features as the best Part 3 model (audio, genre, subgenre, age) and the same 5-fold GroupKFold.",
             "code": [
               {
-                "file": "src/content/code/cell-131.py",
-                "cellIndex": 131,
+                "file": "src/content/code/cell-137.py",
+                "cellIndex": 137,
                 "active": [
                   45,
                   49
@@ -2105,8 +2131,8 @@
             "text": "cross_validate scores every classifier on the same 5 group folds.",
             "code": [
               {
-                "file": "src/content/code/cell-131.py",
-                "cellIndex": 131,
+                "file": "src/content/code/cell-137.py",
+                "cellIndex": 137,
                 "active": [
                   58,
                   62
@@ -2175,16 +2201,16 @@
             "text": "Hits get the weight non-hits / hits; the threshold with the best F1 on out-of-fold predictions is kept.",
             "code": [
               {
-                "file": "src/content/code/cell-133.py",
-                "cellIndex": 133,
+                "file": "src/content/code/cell-139.py",
+                "cellIndex": 139,
                 "active": [
                   25,
                   25
                 ]
               },
               {
-                "file": "src/content/code/cell-133.py",
-                "cellIndex": 133,
+                "file": "src/content/code/cell-139.py",
+                "cellIndex": 139,
                 "active": [
                   50,
                   52
@@ -2277,8 +2303,8 @@
             "text": "The final model is trained on all training songs and applied to the test songs with the tuned threshold.",
             "code": [
               {
-                "file": "src/content/code/cell-135.py",
-                "cellIndex": 135,
+                "file": "src/content/code/cell-142.py",
+                "cellIndex": 142,
                 "active": [
                   43,
                   44

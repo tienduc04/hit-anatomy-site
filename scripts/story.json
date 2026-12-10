@@ -1812,6 +1812,7 @@
       "text": [
         "Part 4 turns popularity into a yes/no label.",
         "Joschka uses ≥ 60: 22.6% of songs are hits, enough to learn from; at ≥ 70 only 9.3% are.",
+        "Songs with popularity 0 stay in: the model must screen out every non-hit, and real catalogues have them too. Without them hit60 would be 24.93%.",
         "Features and song-group split are the same as in Part 3."
       ],
       "card": {
@@ -1868,6 +1869,27 @@
                 "value": "9.29%"
               }
             ]
+          },
+          {
+            "title": "Keep the popularity-0 songs",
+            "text": "Joschka checks the hit shares without the popularity-0 songs, then keeps them: dropping them would make the model look more optimistic.",
+            "code": [
+              {
+                "cell": "songs_no_zero = songs_clean[songs_clean[\"track_popularity\"] > 0]",
+                "from": "songs_no_zero = songs_clean[songs_clean[\"track_popularity\"] > 0]",
+                "count": 1
+              }
+            ],
+            "chips": [
+              {
+                "label": "hit60 w/o 0",
+                "value": "24.93%"
+              },
+              {
+                "label": "hit70 w/o 0",
+                "value": "10.24%"
+              }
+            ]
           }
         ]
       }
@@ -1882,6 +1904,7 @@
         "Five classifiers, scored with 5-fold GroupKFold.",
         "A baseline that always says no hit is right 77.41% of the time, so accuracy says little.",
         "ROC-AUC measures how well a model ranks hits above non-hits: logistic regression 0.7881, one decision tree 0.7231, random forest 0.8057, XGBoost 0.8157.",
+        "XGBoost is chosen over logistic regression: slightly higher recall (31.91% vs 26.01%) for slightly lower precision (68.80% vs 72.99%).",
         "The column sorts songs by score; the plane is the default threshold."
       ],
       "card": {

@@ -30,6 +30,6 @@ Where things live:
 - Camera and scene state per chapter: `POSES` at the top of `src/main.js`
 - three.js 0.187 and gsap 3.15 are vendored in `vendor/` (copied from `C:\Users\ZinCruise\slides3d`), no npm install needed
 
-New notebook from Colab: download it as `.ipynb`, save over `source/part1_cleaning.ipynb`, run `npm run code` and `npm test`. The current source is the group's "Project 2.ipynb" (139 cells: Part 1 = 0–60, Part 2 Rachel = 61–92, Part 3 Ryan = 93–126, Part 4 Joschka = 127–138; downloaded 2026-12-09).
+New notebook from Colab: download it as `.ipynb`, save over `source/part1_cleaning.ipynb`, run `npm run code` and `npm test`. The current source is the group's "Project 2.ipynb" (145 cells: Part 1 = 1–61, Part 2 Rachel = 62–94, Part 3 Ryan = 95–128, Part 2b Rachel = 129–130 (heading only), Part 4 Joschka = 131–144; downloaded 2026-12-10).
 
 The dev server (python http.server) sends no cache headers, so after editing files press Ctrl+F5 in Chrome to reload everything.
