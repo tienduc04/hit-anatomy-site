@@ -960,7 +960,7 @@ const leftHtml = (ch, k) => ch.board ? boardHtml(ch) : ch.beats ? beatHtml(ch, f
 const boardHtml = (ch) => `<p class="part" data-in>${esc(ch.part)}</p><div class="phead" data-in><p class="pill">${esc(ch.board.pill)}</p></div>
   <h1 class="btitle" data-in>${esc(ch.title)}</h1>
   <div class="board" style="grid-template-columns:${ch.board.cols || "1fr 1fr"}">${ch.board.panels.map((p) => `<section class="panel" data-in>
-    <h3>${esc(p.title)}</h3>${CHARTS[p.chart]()}<ul>${p.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></section>`).join("")}</div>`;
+    <h3>${esc(p.title)}</h3>${CHARTS[p.chart]()}<ul class="pts">${p.bullets.map((b) => `<li class="pt">${hl(b)}</li>`).join("")}</ul></section>`).join("")}</div>`;
 // SVG charts drawn from the notebook's numbers (story.json) and, for shapes only, from npm run songs (charts.json)
 let CH = null;
 const svgBars = (items, max, w = 520, h = 210) => { // items: { v, top, bot, sub }
@@ -1167,6 +1167,7 @@ async function main() {
     else if (k === " ") { playing = !playing; $("#playlabel").textContent = playing ? "Pause" : "Play"; }
     else if (k === "g") { const on = document.body.classList.toggle("grid-on"); $('[data-key="g"]').classList.toggle("on", on); }
     else if (k === "v") toggleHands();
+    else if (k === "f") (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); // Esc also leaves, browser-native
     else return false;
     return true;
   }
@@ -1185,6 +1186,7 @@ async function main() {
   };
   tabs.onclick = (e) => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); };
   document.querySelectorAll("[data-key]").forEach((b) => (b.onclick = () => key(b.dataset.key)));
+  addEventListener("fullscreenchange", () => $('[data-key="f"]').classList.toggle("on", !!document.fullscreenElement));
   drawer.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;

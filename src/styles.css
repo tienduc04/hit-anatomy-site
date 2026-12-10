@@ -289,3 +289,4 @@ kbd { font: .68rem var(--mono); padding: .15em .45em; border-radius: 5px; border
 .pt { position: relative; padding-left: 1.05em; display: block; }
 .pt::before { content: ""; position: absolute; left: 0; top: .62em; width: .38em; height: .38em; border-radius: 50%; background: rgba(29, 185, 84, .7); }
 .pts .num { display: inline; font: inherit; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--em); white-space: nowrap; }
+.panel ul.pts { padding-left: 0; gap: .25rem; }
