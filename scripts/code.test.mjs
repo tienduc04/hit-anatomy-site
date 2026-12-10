@@ -54,9 +54,12 @@ test("every number shown on the page comes from the notebook", () => {
     const d = ch.drawer || { steps: [] }; // the cover has no drawer and no card
     shown.push([ch.id, [ch.title, ch.sub, ch.stat, ch.statLabel, ch.statTag, ch.text, ch.card?.value, ch.card?.label, ch.card?.foot, ...(ch.card?.rows || []).flatMap((r) => [r.k, r.v]),
       ...(ch.members || []).flatMap((m) => [m.name, m.part]), ...ch.callouts.map((c) => c.text), d.title, d.foot]]);
+    for (const x of ch.beats || []) shown.push([`${ch.id} / ${x.title}`, [x.part, x.pill, x.title]]);
     for (const b of (ch.beats || []).flatMap((x) => x.steps)) shown.push([`${ch.id} / ${b.head}`, [b.title, b.head, b.text, b.tag, b.mark, b.card.kicker, b.card.value, b.card.note, b.card.badge, ...(b.card.pills || []).map((p) => p.text), ...(b.card.rows || []).map((r) => r.text), ...(b.versions || []), ...(b.split || []), ...(b.reach || []), b.kept, b.legend, b.lock, b.shield]]);
     for (const s of d.steps) shown.push([`${ch.id} / ${s.title}`, [s.title, s.text, s.meter, ...s.chips.flatMap((c) => [c.label, c.value])]]);
   }
+  shown.push(["ageBins", story.ageBins.flatMap((b) => [b.label, b.mean, b.n])]);
+  shown.push(["genres", story.genres.flatMap((g) => [g.label, g.median, g.n])]);
   shown.push(["popularity", [story.popularity.mean, story.popularity.median]]);
   shown.push(["playlists", story.playlists.flatMap((p) => [p.label, p.mean, p.n])]);
   shown.push(["valCurve", story.valCurve.flatMap((v) => [v.depth, v.train, v.cv])]);

@@ -20,8 +20,9 @@ const POSES = Object.fromEntries(Object.entries({
   // raw = beats 1.1–1.3: matte record with a 110° cutaway on the right (cut)
   cover:      { dist: 3.2, pitch: 1.42, yaw: 0, lookY: 0, shift: 0, hero: 1, rec: 1, bloom: 0.22 },
   raw:        { dist: 5.8, pitch: 0.78, yaw: 0, lookY: 0, shift: 0.012, rec: 1, bloom: 0.45, cut: 1 },
-  p1pop:      { lay: "hist", g_hist: 1, dsize: 0.055, dist: 11.5, lookY: -0.3 },
+  p1age:      { lay: "age", g_age: 1 },
   p1look:     { lay: "plx", g_plx: 1 },
+  p1ready:    { lay: "record", dist: 5.8, pitch: 0.78, yaw: 0, lookY: 0, shift: 0.012, rec: 1, bloom: 0.45, cut: 1 }, // the songs go back into the record for beats 8–10
   p2q:        { lay: "blob", dist: 9.4, pitch: 0.4, bloom: 0.7 },
   types:      { lay: "types", dist: 10.5, pitch: 0.8, yaw: 0.3, lookY: 0, bloom: 0.7, dsize: 0.06 },
   p2small:    { lay: "overlap", dist: 10.5, pitch: 0.8, yaw: 0.3, lookY: 0, bloom: 0.7, dsize: 0.06 },
@@ -197,6 +198,14 @@ function buildLayouts() {
   make("plx", (i) => { const w = 0.05 + 0.3 * Math.sqrt(pn[pg[i]] / pn[0]); return [plX(pg[i]) + bell() * w, popY(P[i]), bell() * w]; },
     [...[0, 1, 2, 3].map((g) => [plX(g), -1.32, 0]), ...story.playlists.map((p, g) => [plX(g) + 0.25, popY(p.mean), 0])]);
   guide("plx", [[-1.65, -1.2, 0], [1.65, -1.2, 0], ...story.playlists.flatMap((p, g) => [[plX(g) - 0.24, popY(p.mean), 0], [plX(g) + 0.24, popY(p.mean), 0]])], WHITE, 0.7);
+  // Part 1, 7b: one strip per song-age group (notebook cell 48 bins), height = popularity, tick = the group's average
+  const AB = story.ageBins, edges = [1, 2, 3, 5, 10, 20, 30, Infinity], ag = SONG.age.map((a) => edges.findIndex((e) => a <= e));
+  const an = AB.map((_, k) => ag.filter((g) => g === k).length), aX = (k) => -1.47 + k * 0.42;
+  console.assert(ag.every((g) => g >= 0), "every song has an age group"); // self-check
+  make("age", (i) => { const w = 0.03 + 0.11 * Math.sqrt(an[ag[i]] / Math.max(...an)); return [aX(ag[i]) + bell() * w, popY(P[i]), bell() * w]; },
+    AB.map((_, k) => [aX(k), -1.32, 0]));
+  guide("age", [[-1.65, -1.2, 0], [1.65, -1.2, 0], ...AB.flatMap((b, k) => [[aX(k) - 0.16, popY(b.mean), 0], [aX(k) + 0.16, popY(b.mean), 0]]),
+    ...poly(AB.map((b, k) => [aX(k), popY(b.mean), 0]))], WHITE, 0.75);
   // Part 2: scaled audio features = one round cloud; then six sound types. The notebook keeps no per-song cluster or
   // PCA coordinates, so the type of a dot is drawn to match each type's share of songs and share of hits (a sketch).
   make("blob", () => [bell() * 1.15, bell() * 0.95 + 0.1, bell() * 1.15]);
@@ -945,12 +954,13 @@ const heroHtml = (ch) => `<h1 class="hero-title">${ch.title.split(" ").map((w) =
 // beat 1.1 left column: green pill + big step title, then the 5 steps as a dot timeline
 const pad2 = (n) => String(n).padStart(2, "0");
 const shownSteps = (b) => b.steps.flatMap((st, i) => (st.skip ? [] : [i])); // step indices of beat b that the talk shows
-const beatPos = (ch, b, k) => { const F = flat(ch); return `${F.findIndex((f) => f.b === b && f.i === k) + 1} / ${F.length + 2}`; }; // Part 1 slide n: + 2 = p1pop and p1look in the same tab // e.g. 9 / 11 over all beats
-const beatHtml = (ch, b, k) => `<p class="part" data-in>${esc(ch.part)} · <span>${beatPos(ch, b, k)}</span></p><div class="phead" data-in data-beat="${esc(b.id)}"><p class="pill">${esc(b.id)} / Step ${pad2(shownSteps(b).indexOf(k) + 1)}</p>
-  <p class="beatnav" aria-label="Beats">${ch.beats.map((x) => `<span class="${x === b ? "on" : ""}">${esc(x.id.replace(/^0/, ""))}</span>`).join("")}</p></div><h1 class="btitle" data-in>${esc(b.steps[k].title)}</h1>
+// a beat is one slide (one page of Srujana's PDF): its part label, step pill and title stay; the list walks its steps
+const beatHtml = (ch, b, k) => `<p class="part" data-in>${esc(b.part)}</p><div class="phead" data-in data-beat="${esc(b.id)}"><p class="pill">${esc(b.pill)}</p></div>
+  <h1 class="btitle" data-in>${esc(b.title)}</h1>
   <ol class="beat" data-in>${shownSteps(b).map((i, j) => `<li><button data-b="${i}" aria-current="${i === k}"><i></i>
     <span><b>${pad2(j + 1)} · ${esc(b.steps[i].head)}</b><small>${esc(b.steps[i].text)}</small></span></button></li>`).join("")}</ol>`;
-const flat = (ch) => (ch.beats || []).flatMap((b) => b.steps.map((st, i) => ({ b, i }))).map((f, n) => ({ ...f, n })).filter((f) => !f.b.steps[f.i].skip); // shown steps of all beats as one run; n = BEAT index
+const flat = (ch) => (ch.beats || []).flatMap((b) => b.steps.map((st, i) => ({ b, i, n: ALLSTEPS.indexOf(st) }))).filter((f) => !f.b.steps[f.i].skip); // shown steps of the chapter's beats as one run; n = BEAT index over all chapters
+let ALLSTEPS = []; // every beat step of every chapter, in story order = the order of BEAT
 const leftHtml = (ch, k) => ch.beats ? beatHtml(ch, flat(ch)[k].b, flat(ch)[k].i) : `<p class="part" data-in>${esc(ch.part)}</p>
   <h1 data-in>${esc(ch.title)}</h1>
   <div class="stat" data-in><strong>${esc(ch.stat)}</strong><span>${esc(ch.statLabel)}</span>${ch.statTag ? `<em>${esc(ch.statTag)}</em>` : ""}</div>
@@ -960,7 +970,8 @@ function cardHtml(ch) {
   const bars = (items, max, cls = "") => `<div class="chart ${cls}" data-in>${items.map((b) =>
     `<div class="b${b.c ? " " + b.c : ""}" style="height:${(b.v / max) * 100}%"><span>${esc(b.top)}</span><i>${esc(b.bot)}</i></div>`).join("")}</div>`;
   let viz;
-  if (c.kind === "kv") viz = `<ul class="kv" data-in>${c.rows.map((r) => `<li><span>${esc(r.k)}</span><b>${esc(r.v)}</b></li>`).join("")}</ul>`;
+  if (c.kind === "genres") viz = bars(story.genres.map((g) => ({ v: g.median, top: g.median, bot: g.label })), 60, "age");
+  else if (c.kind === "kv") viz = `<ul class="kv" data-in>${c.rows.map((r) => `<li><span>${esc(r.k)}</span><b>${esc(r.v)}</b></li>`).join("")}</ul>`;
   else if (c.kind === "playlists") viz = bars(story.playlists.map((p) => ({ v: p.mean, top: p.mean.toFixed(1), bot: p.label })), 100, "age");
   else if (c.kind === "models") viz = bars(story.models.map((m) => ({ v: m.r2 * 100, top: `${(m.r2 * 100).toFixed(1)}%`, bot: m.label })), 30);
   else if (c.kind === "auc") viz = bars(story.hitModels.map((m) => ({ v: m.auc * 100, top: m.auc.toFixed(4), bot: m.label })), 100);
@@ -1024,8 +1035,8 @@ async function main() {
   story = await (await fetch("src/content/story.json", { cache: "no-cache" })).json();
   const names = [...new Set(story.chapters.flatMap((c) => (c.drawer?.steps || []).flatMap((s) => s.code.map((x) => x.file))))];
   const files = Object.fromEntries(await Promise.all(names.map(async (f) => [f, (await (await fetch(f, { cache: "no-cache" })).text()).replace(/\n$/, "").split("\n")])));
-  const beatSteps = story.chapters.flatMap((c) => (c.beats || []).flatMap((b) => b.steps));
-  if (beatSteps.length) setupCut(beatSteps);
+  ALLSTEPS = story.chapters.flatMap((c) => (c.beats || []).flatMap((b) => b.steps));
+  if (ALLSTEPS.length) setupCut(ALLSTEPS);
   setupDots(await (await fetch("src/content/songs.json", { cache: "no-cache" })).json());
   setupDisc(await new GLTFLoader().loadAsync("public/disc.glb?v=4") /* bump v after npm run disc, or browsers keep the cached record */);
 
@@ -1044,11 +1055,6 @@ async function main() {
     if (!same) swapIn($("#left"), beatHtml(story.chapters[cur], b, i)); // new beat: its own pill, title and step list
     else {
       $("#left").querySelectorAll("[data-b]").forEach((x) => x.setAttribute("aria-current", +x.dataset.b === i));
-      const pill = $("#left .pill"), title = $("#left .btitle");
-      if (pill) pill.textContent = `${b.id} / Step ${pad2(shownSteps(b).indexOf(i) + 1)}`;
-      const pos = $("#left .part span");
-      if (pos) pos.textContent = beatPos(story.chapters[cur], b, i);
-      if (title) { title.textContent = b.steps[i].title; gsap.fromTo(title, { opacity: 0, y: 16, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8 * T, ease: "expo.out" }); }
     }
     swapIn($("#card"), beatCardHtml(b, i));
     gsap.to(S, { ...BEAT[F[k].n], duration: 1.6 * T, ease: "power2.inOut", overwrite: "auto" });
@@ -1086,8 +1092,8 @@ async function main() {
     if (!ch.beats) gsap.to(S, { glow: 0, anom: 0, hole: 0, dial: 0, ridge: 0, group: 0, split: 0, bal: 0, duration: 0.5 * T, ease: "power2.out" }); // beat overlays go first; the record itself morphs with S.cut
     const { lay, plane = 0, ...rest } = POSES[ch.id], P = Object.fromEntries(Object.entries(rest).filter(([k]) => !k.startsWith("g_")));
     if (lay) { moveDots(lay, S.dots < 0.05); gsap.to(S, { mix: 1, duration: 2.0 * T, ease: "power2.inOut", overwrite: "auto" }); } // from a record scene the songs pour out of the record
-    gsap.to(S, { ...P, ...(ch.beats ? BEAT[flat(ch)[beat].n] : {}), dots: lay && !P.hero ? 1 : S.dots, dragYaw: 0, dragPitch: 0, duration: 2.0 * T, ease: "power3.inOut", overwrite: "auto" }); // a beat step owns the camera too
-    if (!lay || P.hero) gsap.to(S, { dots: 0, delay: lay ? 1.0 * T : 0, duration: (lay ? 1.0 : 0.8) * T, overwrite: "auto" }); // the end: the songs settle on the record, then fade
+    gsap.to(S, { ...P, ...(ch.beats ? BEAT[flat(ch)[beat].n] : {}), dots: lay && lay !== "record" ? 1 : S.dots, dragYaw: 0, dragPitch: 0, duration: 2.0 * T, ease: "power3.inOut", overwrite: "auto" }); // a beat step owns the camera too
+    if (!lay || lay === "record") gsap.to(S, { dots: 0, delay: lay ? 1.0 * T : 0, duration: (lay ? 1.0 : 0.8) * T, overwrite: "auto" }); // the end: the songs settle on the record, then fade
     gsap.to(S, { plane, delay: plane ? 1.4 * T : 0, duration: 0.8 * T, overwrite: "auto" }); // the threshold lands after the dots
     for (const g in GUIDES) { const v = rest["g_" + g] || 0; gsap.to(S, { ["g_" + g]: v, delay: v ? (GDELAY[g] ?? 0.9) * T : 0, duration: 0.8 * T, overwrite: "auto" }); }
     document.body.classList.toggle("hero", !!ch.sub);

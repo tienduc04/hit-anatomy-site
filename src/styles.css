@@ -97,10 +97,8 @@ kbd { font: .68rem var(--mono); padding: .15em .45em; border-radius: 5px; border
 .left .text { color: var(--muted); max-width: 46ch; margin: 1.2rem 0 0; font-size: .95rem; }
 
 /* Beat 1.1: green pill + big step title, then the 5 steps as a dot timeline; neutral centred card */
-.left:has(.beat) { width: min(395px, 27.5vw); }
+.left:has(.beat) { width: min(360px, 25vw); }
 .phead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 1.2rem; }
-.beatnav { display: flex; align-items: center; gap: 10px; margin: 0; font: .74rem var(--mono); letter-spacing: .04em; color: rgba(238, 240, 236, 0.52); text-shadow: none; }
-.beatnav .on { color: var(--em); }
 .pill { display: inline-block; margin: 0; padding: .45em 1em; border-radius: 999px; background: var(--em); color: #04170b;
   font: 600 .82rem var(--sans); letter-spacing: .02em; text-transform: uppercase; text-shadow: none; box-shadow: 0 0 24px -6px var(--em); }
 .left .btitle { font: 700 clamp(2.2rem, 3.6vw, 3.8rem)/1.04 var(--sans); letter-spacing: -0.025em; margin: 0 0 2.2rem; }
@@ -114,7 +112,7 @@ kbd { font: .68rem var(--mono); padding: .15em .45em; border-radius: 5px; border
 .beat [aria-current="true"] i { background: var(--em); box-shadow: 0 0 12px var(--em); }
 .beat b { display: block; font: 500 .95rem/1.45 var(--sans); letter-spacing: .02em; text-transform: uppercase; }
 .beat small { display: block; font-size: .85rem; color: var(--muted); text-transform: none; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .5s, opacity .4s, margin .4s; }
-.beat [aria-current="true"] small { max-height: 6em; opacity: 1; margin-top: .3rem; }
+.beat [aria-current="true"] small { max-height: 10em; opacity: 1; margin-top: .3rem; }
 .card.beatcard { text-align: center; padding: 34px 26px 28px; }
 .beatcard .label { margin: 0 0 1rem; font: .8rem var(--sans); letter-spacing: .08em; }
 .beatcard h2 { font-size: clamp(2.6rem, 4vw, 4.2rem); margin: 0 0 1rem; }
